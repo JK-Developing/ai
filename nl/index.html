@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wat een AI-gateway doet</title>
+<meta name="description" content="Hoe een AI-gateway werkt, hoe hij routeert naar AWS Bedrock, Microsoft Foundry en open-weight modellen on-premise, wat LiteLLM kan en wat het verschil is met een API-gateway.">
+<link rel="canonical" href="https://jk-developing.github.io/ai/nl/">
+<link rel="alternate" hreflang="en" href="https://jk-developing.github.io/ai/en/">
+<link rel="alternate" hreflang="nl" href="https://jk-developing.github.io/ai/nl/">
+<link rel="alternate" hreflang="x-default" href="https://jk-developing.github.io/ai/">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Naar de inhoud</a>
+<header class="bar">
+<nav aria-label="Onderdelen">
+<a href="#gateway">AI-gateway</a><a href="#platform">Inference-platform</a><a href="#destinations">Bestemmingen</a><a href="#routing">Routering</a><a href="#litellm">LiteLLM</a><a href="#api-gateway">API-gateway</a><a href="#start">Beginnen</a>
+</nav>
+<div class="lang"><a href="../en/" lang="en" hreflang="en" aria-label="English">EN</a><a href="../nl/" lang="nl" hreflang="nl" aria-current="page" aria-label="Nederlands">NL</a></div>
+</header>
+<main id="main">
+
+<section class="band ice" id="top"><div class="in hero">
+<div>
+<h1>Wat een <span class="nb">AI-gateway</span> doet</h1>
+<p class="lead">Een AI-gateway staat tussen je applicaties en de taalmodellen die ze gebruiken. Applicaties roepen één adres aan. De gateway controleert wie het verzoek doet, kiest een model op AWS Bedrock, Microsoft Foundry of je eigen hardware, en legt vast wat het kostte.</p>
+<p>Probeer het: kies een alias, zet een platform uit en kijk waar het verzoek heen gaat. De routes volgen de <a href="#config">LiteLLM-configuratie</a> verderop op deze pagina.</p>
+</div>
+<form id="sim" autocomplete="off">
+<fieldset><legend>De app vraagt om</legend><div class="opts">
+<label><input type="radio" name="alias" value="general-chat" checked>general-chat</label>
+<label><input type="radio" name="alias" value="open-chat">open-chat</label>
+<label><input type="radio" name="alias" value="confidential-chat">confidential-chat</label>
+</div></fieldset>
+<fieldset><legend>De situatie</legend><div class="opts">
+<label><input type="checkbox" name="bedrock" checked>Bedrock</label>
+<label><input type="checkbox" name="foundry" checked>Foundry</label>
+<label><input type="checkbox" name="onprem" checked>On-premise</label>
+<label><input type="checkbox" name="budget">Budget op</label>
+</div></fieldset>
+<div class="map">
+<div class="node app"><b>Je app</b>één sleutel, één adres</div>
+<div class="node gw"><b>AI-gateway</b>controleert, routeert, registreert</div>
+<div class="dests">
+<div class="node dest used" id="d-bedrock"><b>AWS Bedrock</b><span>Geeft antwoord</span></div>
+<div class="node dest idle" id="d-foundry"><b>Microsoft Foundry</b><span>Niet nodig</span></div>
+<div class="node dest idle" id="d-onprem"><b>On-premise</b><span>Niet nodig</span></div>
+</div>
+</div>
+<ol class="log" id="log" aria-live="polite"><li>Sleutel geldig en budget beschikbaar.</li><li>Alias general-chat gekozen.</li><li>Antwoord van Bedrock. De app krijgt 200.</li></ol>
+</form>
+</div></section>
+
+<section class="band" id="gateway"><div class="in">
+<h2>Eén koppeling per app, niet één per platform</h2>
+<div class="two">
+<div><p>Zonder gateway heeft elke applicatie eigen providersleutels, SDK's, logica voor nieuwe pogingen en kostenrapportage. Wil je van model wisselen, dan moet je in elke applicatie de code aanpassen. Niemand ziet de totale kosten op één plek.</p></div>
+<div><p>Met een gateway koppel je elke applicatie één keer en elk platform één keer. Regels voor toegang, uitgaven en data staan op één plek. Je kunt een model vervangen zonder de applicaties aan te raken.</p></div>
+</div>
+<div class="count">
+<div><strong>18</strong>koppelingen als 6 apps elk rechtstreeks met 3 platforms verbinden</div>
+<div><strong>9</strong>koppelingen als dezelfde 6 apps en 3 platforms via een gateway lopen</div>
+</div>
+<h3 class="gap">Wat er met één verzoek gebeurt</h3>
+<ol class="steps">
+<li><h3>Herkennen</h3>De gateway controleert de sleutel of het token en vindt daarmee het team, de toegestane modellen en de limieten.</li>
+<li><h3>Limieten controleren</h3>Hij vergelijkt het verzoek met het budget en met de limieten op verzoeken en tokens per minuut.</li>
+<li><h3>Prompt controleren</h3>Guardrails kunnen persoonsgegevens maskeren, geheimen blokkeren of een poging tot prompt injection weigeren.</li>
+<li><h3>In de cache kijken</h3>Staat caching aan en is dezelfde vraag al beantwoord, dan gaat het bewaarde antwoord direct terug.</li>
+<li><h3>Model kiezen</h3>Achter de alias zitten een of meer deployments. Prioriteit, belasting en beschikbaarheid bepalen welke het wordt.</li>
+<li><h3>Vertalen en aanroepen</h3>De gateway zet het verzoek om naar het formaat van het platform en ondertekent het met de juiste inloggegevens.</li>
+<li><h3>Antwoord controleren</h3>Guardrails kunnen ook de uitvoer controleren. Bij streaming moet dat op stukken tekst.</li>
+<li><h3>Vastleggen</h3>Tokens, kosten, responstijd en het gebruikte model worden bij de sleutel en het team geregistreerd.</li>
+</ol>
+</div></section>
+
+<section class="band ice" id="platform"><div class="in">
+<h2>De gateway beslist, het inference-platform rekent</h2>
+<div class="two">
+<div>
+<p>Een inference-platform laadt modelgewichten op accelerators en zet prompts om in tokens. Dat kan een beheerde dienst zijn, zoals Bedrock of Foundry, of software die je zelf draait, zoals vLLM op je eigen GPU's.</p>
+<p>De gateway draait zelf geen modellen en heeft geen GPU nodig. Het is een netwerkdienst met een database, die elk inference-platform aanspreekt via de API van dat platform.</p>
+</div>
+<div>
+<p>Je kunt het een zonder het ander gebruiken. Samen scheiden ze twee vragen die in een ander tempo veranderen: wie mag welk model onder welke regels gebruiken, en waar draait dat model.</p>
+<p>De koppeling ertussen is klein: per deployment een adres, inloggegevens en een modelnaam. Daarom kun je een platform toevoegen of weghalen zonder dat de applicaties het merken.</p>
+</div>
+</div>
+<div class="gap scroll"><table class="stack">
+<thead><tr><th>Onderwerp</th><th>AI-gateway</th><th>Inference-platform</th></tr></thead>
+<tbody>
+<tr><th>Hoofdtaak</th><td data-l="AI-gateway">Toegang, beleid, routering en kosten</td><td data-l="Inference-platform">Modellen snel en betrouwbaar draaien</td></tr>
+<tr><th>Schalen</th><td data-l="AI-gateway">Meer stateless workers, met gedeelde Redis en PostgreSQL</td><td data-l="Inference-platform">Meer GPU's of meer gereserveerde capaciteit, plus batching</td></tr>
+<tr><th>Verdelen van verkeer</th><td data-l="AI-gateway">Tussen platforms, regio's en modellen</td><td data-l="Inference-platform">Tussen replica's van één model</td></tr>
+<tr><th>Caching</th><td data-l="AI-gateway">Volledige antwoorden</td><td data-l="Inference-platform">Berekende promptprefixen (KV-cache)</td></tr>
+<tr><th>Belangrijkste cijfers</th><td data-l="AI-gateway">Uitgaven per team, foutpercentage, fallbacks</td><td data-l="Inference-platform">Tijd tot het eerste token, tokens per seconde, GPU-gebruik</td></tr>
+<tr><th>Meestal beheerd door</th><td data-l="AI-gateway">Platform- of integratieteam</td><td data-l="Inference-platform">Cloudprovider, of je infrastructuur- of ML-team</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="destinations"><div class="in">
+<h2>Drie plekken om een verzoek heen te sturen</h2>
+<div class="three">
+<div><h3>AWS Bedrock</h3>
+<p>Een beheerde AWS-dienst met modellen van verschillende aanbieders achter één API. Bedrock past bij organisaties die al op AWS draaien: je regelt toegang met IAM-rollen en de kosten staan op dezelfde factuur.</p>
+<p>Kies in Europa bewust een inference profile. Een geografisch EU-profiel houdt de verwerking in EU-regio's. Een globaal profiel mag het verzoek in elke ondersteunde commerciële regio verwerken.</p></div>
+<div><h3>Microsoft Foundry</h3>
+<p>Voorheen Azure AI Foundry, en daarvoor Azure AI Studio. Je vindt er modellen van OpenAI naast modellen van andere aanbieders, met inloggen via Microsoft Entra ID.</p>
+<p>Het deploymenttype bepaalt waar data wordt verwerkt. Global mag elke Azure-regio gebruiken. Data Zone blijft binnen de zone VS, EU of APAC. Opgeslagen data blijft in beide gevallen in de gekozen Azure-geografie.</p></div>
+<div><h3>Open-weight on-premise</h3>
+<p>Open-weight betekent dat je het getrainde model kunt downloaden en zelf mag draaien, volgens de voorwaarden van de licentie. Trainingsdata en trainingscode zijn vaak niet openbaar. vLLM kan zo'n model aanbieden via een API die compatibel is met OpenAI.</p>
+<p>Prompts blijven in je eigen netwerk, en jij zorgt voor hardware, updates en capaciteit. Ter indicatie: volgens OpenAI past gpt-oss-120b (Apache 2.0) op één GPU van 80 GB.</p></div>
+</div>
+<div class="gap scroll"><table class="stack">
+<thead><tr><th>Vergelijking</th><th>Bedrock</th><th>Foundry</th><th>On-premise</th></tr></thead>
+<tbody>
+<tr><th>Je betaalt voor</th><td data-l="Bedrock">Tokens, of gereserveerde capaciteit</td><td data-l="Foundry">Tokens, of gereserveerde capaciteit</td><td data-l="On-premise">Hardware, stroom en mensen, ook bij stilstand</td></tr>
+<tr><th>De gateway logt in met</th><td data-l="Bedrock">IAM-rol</td><td data-l="Foundry">Entra ID of API-sleutel</td><td data-l="On-premise">Interne sleutel op een privénetwerk</td></tr>
+<tr><th>Sterk in</th><td data-l="Bedrock">Modelkeuze binnen AWS</td><td data-l="Foundry">OpenAI-modellen en integratie met Microsoft</td><td data-l="On-premise">Vertrouwelijke data en een constant, hoog volume</td></tr>
+<tr><th>Let op</th><td data-l="Bedrock">Modeltoegang en quota verschillen per regio</td><td data-l="Foundry">Nieuwe modellen komen meestal eerst als Global uit</td><td data-l="On-premise">Beperkte piekcapaciteit, en je patcht zelf</td></tr>
+<tr><th>Prefix in LiteLLM</th><td data-l="Bedrock"><code>bedrock/</code></td><td data-l="Foundry"><code>azure_ai/</code>, of <code>azure/</code> voor Azure OpenAI</td><td data-l="On-premise"><code>hosted_vllm/</code></td></tr>
+</tbody></table></div>
+<p class="gap">Controleer de datavoorwaarden per model, niet per platform. De documentatie van LiteLLM meldt bijvoorbeeld dat sommige recente Anthropic-modellen op Bedrock pas werken als je de dataretentie van het account op <code>aws_review</code> zet.</p>
+</div></section>
+
+<section class="band ice" id="routing"><div class="in">
+<h2>Routering begint met een naam</h2>
+<div class="two">
+<div>
+<p>Applicaties vragen om een alias zoals <code>general-chat</code>, nooit om de modelnaam van een provider. De gateway bepaalt wat er vandaag achter die alias zit. Deze pagina gebruikt er drie:</p>
+<ul class="plain">
+<li><strong>general-chat</strong> gaat naar Bedrock, daarna naar Foundry, en valt dan terug op <code>open-chat</code>.</li>
+<li><strong>open-chat</strong> gebruikt één open-weight model op twee plekken: eerst on-premise, en Foundry als dat niet lukt.</li>
+<li><strong>confidential-chat</strong> blijft on-premise. Ligt dat platform eruit, dan mislukt het verzoek.</li>
+</ul>
+</div>
+<div>
+<p>Dat laatste is de bedoeling. Een fallback is ook een datastroom: als vertrouwelijke prompts mogen terugvallen op een cloudmodel, gebeurt dat juist op de dag dat je eigen platform een storing heeft.</p>
+<p>De gateway weet niet uit zichzelf dat een prompt vertrouwelijk is. De applicatie kiest de alias en de sleutel bepaalt welke aliassen een team mag gebruiken. Geef een team dat alleen met vertrouwelijke data werkt een sleutel voor alleen <code>confidential-chat</code>.</p>
+</div>
+</div>
+<div class="gap scroll"><table class="stack">
+<thead><tr><th>Regel</th><th>Wat hij doet</th><th>Gebruik hem als</th></tr></thead>
+<tbody>
+<tr><th>Prioriteit</th><td data-l="Wat hij doet">Probeert deployments in een vaste volgorde</td><td data-l="Gebruik hem als">Je één platform verkiest en een reserve wilt</td></tr>
+<tr><th>Gewogen</th><td data-l="Wat hij doet">Verdeelt verzoeken op gewicht of op limiet</td><td data-l="Gebruik hem als">Je meerdere deployments van hetzelfde model hebt</td></tr>
+<tr><th>Laagste responstijd</th><td data-l="Wat hij doet">Verkiest de deployment die de laatste tijd het snelst was</td><td data-l="Gebruik hem als">Gebruikers op het antwoord wachten</td></tr>
+<tr><th>Laagste kosten</th><td data-l="Wat hij doet">Verkiest de goedkoopste deployment</td><td data-l="Gebruik hem als">De deployments achter de alias uitwisselbaar zijn</td></tr>
+<tr><th>Tags</th><td data-l="Wat hij doet">Koppelt een label op het verzoek aan een label op de deployment</td><td data-l="Gebruik hem als">Teams of abonnementen een eigen route nodig hebben</td></tr>
+<tr><th>Fallback</th><td data-l="Wat hij doet">Gaat na een fout naar een andere alias</td><td data-l="Gebruik hem als">Een ander model acceptabel is</td></tr>
+<tr><th>Fallback op contextvenster</th><td data-l="Wat hij doet">Gaat naar een andere alias als de prompt te lang is</td><td data-l="Gebruik hem als">Het eerste model een kleiner contextvenster heeft</td></tr>
+<tr><th>Afkoelperiode</th><td data-l="Wat hij doet">Slaat een deployment na herhaalde fouten een tijd over</td><td data-l="Gebruik hem als">Altijd, zodat een haperend platform niet elk verzoek vertraagt</td></tr>
+</tbody></table></div>
+<p class="gap">Een ander model geeft andere antwoorden. Test je prompts op elk model in een fallbackketen, zeker als je tool calls of gestructureerde uitvoer gebruikt.</p>
+</div></section>
+
+<section class="band" id="litellm"><div class="in">
+<h2>Wat LiteLLM kan</h2>
+<div class="two">
+<div><p>LiteLLM is een opensourceproject met twee vormen. De Python-SDK is een library voor één applicatie. De proxyserver is de AI-gateway: een dienst die je zelf host, met een beheerinterface, en die meer dan 100 modelaanbieders ontsluit via een API die compatibel is met OpenAI.</p></div>
+<div><p>De meeste applicaties die al met de OpenAI-SDK werken, hebben alleen een nieuw adres, een nieuwe sleutel en een nieuwe modelnaam nodig. De proxy heeft PostgreSQL nodig voor sleutels en uitgaven. Voeg Redis toe zodra je meer dan één worker draait, zodat ze limieten en cache delen.</p></div>
+</div>
+<div class="three gap">
+<div><h3>Toegang</h3><ul class="plain"><li>Virtuele sleutels per team of applicatie, zodat providersleutels op de server blijven</li><li>Een lijst met toegestane modellen per sleutel</li><li>Gebruikers en teams met eigen instellingen</li></ul></div>
+<div><h3>Kosten</h3><ul class="plain"><li>Uitgaven per sleutel, gebruiker, team en tag</li><li>Budgetten die per periode opnieuw beginnen. Is het budget op, dan antwoordt de gateway standaard met 422</li><li>Limieten op verzoeken en tokens per minuut</li></ul></div>
+<div><h3>Betrouwbaarheid</h3><ul class="plain"><li>Verkeer verdelen, nieuwe pogingen en afkoelperiodes</li><li>Fallbacks bij fouten, lange prompts en weigeringen door contentbeleid</li><li>Health checks per model</li></ul></div>
+<div><h3>Veiligheid</h3><ul class="plain"><li>Guardrails voor, tijdens en na de modelaanroep</li><li>Persoonsgegevens maskeren met Presidio</li><li>Koppelingen met diensten zoals Bedrock Guardrails</li></ul></div>
+<div><h3>Snelheid</h3><ul class="plain"><li>Exacte caching in Redis of objectopslag</li><li>Semantische caching op vergelijkbare vragen. Gebruik dit niet voor agents: een bijna gelijke vraag kan een fout antwoord opleveren</li></ul></div>
+<div><h3>Inzicht en agents</h3><ul class="plain"><li>Logs en metrics naar tools zoals Prometheus en Langfuse</li><li>Een gateway voor MCP-tools, met rechten per sleutel of team</li></ul></div>
+</div>
+
+<h3 class="gap" id="config">Eén configuratie voor alle drie de bestemmingen</h3>
+<div class="two">
+<div><figure class="code"><figcaption>config.yaml</figcaption><pre tabindex="0"><code>model_list:
+  # general-chat: Bedrock first, Foundry second
+  - model_name: general-chat
+    litellm_params:
+      model: bedrock/converse/eu.anthropic.claude-sonnet-5-5
+      aws_region_name: eu-central-1
+      order: 1
+  - model_name: general-chat
+    litellm_params:
+      model: azure_ai/mistral-large-3
+      api_base: os.environ/AZURE_AI_API_BASE
+      api_key: os.environ/AZURE_AI_API_KEY
+      order: 2
+
+  # open-chat: one open-weight model, on-premise first
+  - model_name: open-chat
+    litellm_params:
+      model: hosted_vllm/openai/gpt-oss-120b
+      api_base: os.environ/VLLM_API_BASE
+      api_key: os.environ/VLLM_API_KEY
+      order: 1
+  - model_name: open-chat
+    litellm_params:
+      model: azure_ai/gpt-oss-120b
+      api_base: os.environ/AZURE_AI_API_BASE
+      api_key: os.environ/AZURE_AI_API_KEY
+      order: 2
+
+  # confidential-chat: on-premise only
+  - model_name: confidential-chat
+    litellm_params:
+      model: hosted_vllm/openai/gpt-oss-120b
+      api_base: os.environ/VLLM_API_BASE
+      api_key: os.environ/VLLM_API_KEY
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 1
+  timeout: 60
+  allowed_fails: 3
+  cooldown_time: 30
+  # No entry for confidential-chat, on purpose: it stays local
+  fallbacks:
+    - general-chat: ["open-chat"]
+  context_window_fallbacks:
+    - open-chat: ["general-chat"]
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY</code></pre></figure></div>
+<div>
+<p>Dit bestand is uitgevoerd op LiteLLM 1.116.0 met nagebootste platforms, die een voor een zijn uitgezet. De simulator bovenaan deze pagina toont dezelfde routes. Er is niet getest met echte accounts op Bedrock, Foundry of vLLM. Vervang de modelnamen dus door modellen waar je toegang toe hebt.</p>
+<p>AWS-inloggegevens staan niet in het bestand: LiteLLM gebruikt de IAM-rol van de machine of container waarop het draait.</p>
+<figure class="code gap"><figcaption>Het on-premise model aanbieden met vLLM</figcaption><pre tabindex="0"><code>vllm serve openai/gpt-oss-120b --api-key "$VLLM_API_KEY"</code></pre></figure>
+<p>vLLM waarschuwt dat deze sleutel maar een deel van de endpoints beschermt. Houd de server op een privénetwerk waar alleen de gateway bij kan.</p>
+<figure class="code gap"><figcaption>Een sleutel voor een team maken (vereist PostgreSQL)</figcaption><pre tabindex="0"><code>curl https://ai-gateway.example.internal/key/generate \
+  -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key_alias": "legal-team",
+    "models": ["general-chat", "confidential-chat"],
+    "max_budget": 200,
+    "budget_duration": "1mo",
+    "rpm_limit": 60,
+    "tpm_limit": 100000
+  }'</code></pre></figure>
+<figure class="code"><figcaption>De gateway aanroepen vanuit een applicatie</figcaption><pre tabindex="0"><code>import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://ai-gateway.example.internal/v1",
+    api_key=os.environ["GATEWAY_KEY"],  # the team's virtual key
+)
+
+answer = client.chat.completions.create(
+    model="general-chat",  # an alias, not a provider model name
+    messages=[{"role": "user", "content": "Summarise this contract."}],
+)
+print(answer.choices[0].message.content)</code></pre></figure>
+<figure class="code"><figcaption>Persoonsgegevens maskeren voor verzending</figcaption><pre tabindex="0"><code># Add this block to config.yaml. It needs a running Presidio analyzer and
+# anonymizer: set PRESIDIO_ANALYZER_API_BASE and PRESIDIO_ANONYMIZER_API_BASE.
+guardrails:
+  - guardrail_name: mask-personal-data
+    litellm_params:
+      guardrail: presidio
+      mode: pre_call
+      default_on: true
+      output_parse_pii: true
+      pii_entities_config:
+        EMAIL_ADDRESS: "MASK"
+        PHONE_NUMBER: "MASK"
+        CREDIT_CARD: "BLOCK"</code></pre></figure>
+</div>
+</div>
+
+<h3 class="gap">Open source of Enterprise</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Onderdeel</th><th>Open source (MIT)</th><th>Enterprise-licentie</th></tr></thead>
+<tbody>
+<tr><th>Gateway</th><td data-l="Open source">Routering, fallbacks, caching en verdelen van verkeer</td><td data-l="Enterprise">Dezelfde gateway, uitgebreid met een licentiesleutel</td></tr>
+<tr><th>Inloggen</th><td data-l="Open source">Virtuele sleutels, en SSO tot 5 gebruikers</td><td data-l="Enterprise">SSO zonder die grens, en JWT-authenticatie</td></tr>
+<tr><th>Budgetten</th><td data-l="Open source">Per sleutel, gebruiker en team</td><td data-l="Enterprise">Ook per organisatie, per project en per model</td></tr>
+<tr><th>Guardrails</th><td data-l="Open source">Eigen guardrails en Presidio</td><td data-l="Enterprise">Meerdere ingebouwde koppelingen, in te stellen per sleutel of team</td></tr>
+<tr><th>Audit en geheimen</th><td data-l="Open source">Logs van uitgaven</td><td data-l="Enterprise">Auditlogs en secret managers zoals Azure Key Vault</td></tr>
+</tbody></table></div>
+
+<div class="two gap">
+<div>
+<h3>Voordat je live gaat</h3>
+<ul class="plain">
+<li>Houd de gateway en de beheerinterface weg van het openbare internet.</li>
+<li>Draai minstens twee instanties. Elke AI-applicatie is nu afhankelijk van de gateway.</li>
+<li>Geef applicaties virtuele sleutels, nooit de master key.</li>
+<li>Bewaar de master key en salt key in een secret store. Wijzig de salt key niet meer nadat je inloggegevens hebt opgeslagen.</li>
+<li>Bepaal of je prompts logt, en hoe lang je ze bewaart.</li>
+<li>Leg een exacte versie vast, controleer de handtekening van de image en patch vaak.</li>
+</ul>
+</div>
+<div class="warn">
+<h3>Neem updates serieus</h3>
+<p>Een gateway bewaart de inloggegevens van al je platforms en is daarmee een doelwit. In 2026 zijn er twee keer kwaadaardige LiteLLM-pakketten gepubliceerd: 1.82.7 en 1.82.8 op 24 maart, en 1.107.0 op 21 oktober. In oktober waren ook de Docker-tags <code>latest</code> en <code>main-stable</code> een paar uur besmet.</p>
+<p>Op 18 december zijn kritieke kwetsbaarheden in de proxy gepubliceerd. De oplossingen zitten in 1.108.33, 1.112.9, 1.113.7 en 1.114.1. Bekijk de <a href="https://github.com/BerriAI/litellm/security/advisories">actuele meldingen</a> voordat je een versie kiest.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band ice" id="api-gateway"><div class="in">
+<h2>Een API-gateway telt verzoeken, een AI-gateway begrijpt ze</h2>
+<p class="lead">Beide staan voor een dienst en regelen toegang, limieten en logging. Het verschil is wat ze van het verkeer weten. Voor een API-gateway is een prompt gewoon de inhoud van een verzoek. Een AI-gateway leest het model, de tokens en de inhoud, en handelt daarnaar.</p>
+<div class="gap scroll"><table class="stack">
+<thead><tr><th>Onderwerp</th><th>API-gateway</th><th>AI-gateway</th></tr></thead>
+<tbody>
+<tr><th>Beschermt</th><td data-l="API-gateway">Je eigen API's, tegen aanroepers</td><td data-l="AI-gateway">Het gebruik van modellen, door je applicaties</td></tr>
+<tr><th>Limieten op</th><td data-l="API-gateway">Verzoeken per seconde</td><td data-l="AI-gateway">Tokens, verzoeken en geld</td></tr>
+<tr><th>Kosten van één aanroep</th><td data-l="API-gateway">Ongeveer steeds hetzelfde</td><td data-l="AI-gateway">Hangt af van model, prompt en lengte van het antwoord</td></tr>
+<tr><th>Routeert op</th><td data-l="API-gateway">Pad, host, header en versie</td><td data-l="AI-gateway">Modelalias, prijs, responstijd, contextlengte en beleid</td></tr>
+<tr><th>Als een backend uitvalt</th><td data-l="API-gateway">Een andere instantie van dezelfde dienst</td><td data-l="AI-gateway">Mogelijk een ander model van een andere aanbieder</td></tr>
+<tr><th>Cachet op</th><td data-l="API-gateway">URL en headers</td><td data-l="AI-gateway">De volledige prompt, of de betekenis ervan</td></tr>
+<tr><th>Controleert inhoud op</th><td data-l="API-gateway">Schema, omvang en bekende aanvalspatronen</td><td data-l="AI-gateway">Persoonsgegevens, prompt injection en ongewenste uitvoer</td></tr>
+<tr><th>Vertaalt</th><td data-l="API-gateway">Soms, tussen protocollen zoals REST en gRPC</td><td data-l="AI-gateway">Ja, tussen de formaten van modelaanbieders</td></tr>
+<tr><th>Rapporteert</th><td data-l="API-gateway">Statuscodes, responstijd en verkeer</td><td data-l="AI-gateway">Ook tokens, kosten per team en gebruikt model</td></tr>
+</tbody></table></div>
+<h3 class="gap">De meeste organisaties gebruiken beide</h3>
+<ol class="chain">
+<li><b>Gebruiker of partner</b>roept aan van buiten</li>
+<li><b>API-gateway</b>TLS, inloggen, bescherming van je API's</li>
+<li><b>Je applicatie</b>stelt de prompt samen</li>
+<li class="hi"><b>AI-gateway</b>modeltoegang, budget, routering</li>
+<li><b>Inference-platform</b>maakt het antwoord</li>
+</ol>
+<p>De grens vervaagt. Producten zoals Kong, Apache APISIX en Azure API Management hebben AI-functies gekregen. Gebruik je er al een, kijk dan eerst of de tokenlimieten, modelroutering en kostenrapporten daarvan genoeg zijn. Een aparte AI-gateway is zinvol als je meerdere modelplatforms gebruikt of budgetten per team nodig hebt.</p>
+</div></section>
+
+<section class="band" id="start"><div class="in">
+<h2>Begin klein, met één applicatie</h2>
+<ol class="steps">
+<li><h3>Classificeren</h3>Spreek af welke data naar welk platform mag. Dat wordt je lijst met aliassen.</li>
+<li><h3>Eén platform koppelen</h3>Begin met het platform dat je al hebt, met één alias en één applicatie.</li>
+<li><h3>Limieten instellen</h3>Geef elk team vanaf de eerste dag een eigen sleutel en budget.</li>
+<li><h3>Tweede platform toevoegen</h3>Test je prompts erop en maak het daarna de fallback. Zet het eerste platform uit om te bewijzen dat het werkt.</li>
+</ol>
+<div class="two gap">
+<div><h3>Wanneer je geen gateway nodig hebt</h3>
+<p>Eén applicatie met één modelplatform en één team kan dat platform rechtstreeks aanroepen. Een gateway voegt dan een extra netwerkstap, een database en patchwerk toe, en levert weinig op. Kijk er opnieuw naar als er een tweede team, een tweede platform of een dataregel bij komt.</p></div>
+<div><h3>Wat een gateway niet oplost</h3>
+<p>Hij maakt de antwoorden van een model niet juist, en guardrails missen dingen. Hij vervangt de rechtencontrole in je applicatie niet, en hij bepaalt niet of je persoonsgegevens rechtmatig verwerkt.</p></div>
+</div>
+</div></section>
+
+<section class="band ice" id="terms"><div class="in">
+<h2>Begrippen</h2>
+<dl>
+<div><dt>Alias</dt><dd>De modelnaam die applicaties gebruiken. De gateway koppelt die aan echte deployments.</dd></div>
+<div><dt>Deployment</dt><dd>Eén model op één adres, bijvoorbeeld een model in één AWS-regio.</dd></div>
+<div><dt>Token</dt><dd>Een stukje tekst, vaak een deel van een woord. Modellen tellen en rekenen af in tokens.</dd></div>
+<div><dt>Contextvenster</dt><dd>Het aantal tokens dat een model in één verzoek aankan, prompt en antwoord samen.</dd></div>
+<div><dt>Guardrail</dt><dd>Een automatische controle op een prompt of een antwoord.</dd></div>
+<div><dt>Virtuele sleutel</dt><dd>Een sleutel die de gateway uitgeeft, met eigen modellen, limieten en budget.</dd></div>
+<div><dt>Inference</dt><dd>Een getraind model gebruiken om een antwoord te maken.</dd></div>
+<div><dt>MCP</dt><dd>Model Context Protocol, een standaard om modellen toegang te geven tot tools en data.</dd></div>
+</dl>
+</div></section>
+
+<section class="band" id="sources"><div class="in">
+<h2>Bronnen</h2>
+<p>Gecontroleerd op 31 december 2026. De bronnen van LiteLLM, vLLM en gpt-oss zijn geheel of gedeeltelijk gelezen. De pagina's van AWS en Microsoft zijn alleen via samenvattingen van zoekresultaten gecontroleerd. Bevestig daar dus zelf waar data wordt verwerkt voordat je een keuze maakt.</p>
+<ul class="src">
+<li><a href="https://docs.litellm.ai/docs/simple_proxy/">LiteLLM: AI-gateway</a></li>
+<li><a href="https://docs.litellm.ai/docs/routing">LiteLLM: routering</a></li>
+<li><a href="https://docs.litellm.ai/docs/proxy/reliability">LiteLLM: fallbacks</a></li>
+<li><a href="https://docs.litellm.ai/docs/proxy/virtual_keys">LiteLLM: virtuele sleutels</a></li>
+<li><a href="https://docs.litellm.ai/docs/enterprise">LiteLLM: Enterprise</a></li>
+<li><a href="https://docs.litellm.ai/docs/providers/bedrock">LiteLLM: Bedrock</a></li>
+<li><a href="https://docs.litellm.ai/docs/providers/azure_ai">LiteLLM: Azure AI Foundry</a></li>
+<li><a href="https://docs.litellm.ai/docs/providers/vllm">LiteLLM: vLLM</a></li>
+<li><a href="https://docs.litellm.ai/docs/proxy/security_best_practices">LiteLLM: beveiligingsadvies</a></li>
+<li><a href="https://docs.litellm.ai/blog/security-update-march-2026">LiteLLM: incident maart 2026</a></li>
+<li><a href="https://docs.litellm.ai/blog/security-incident-oct-21-2026">LiteLLM: incident oktober 2026</a></li>
+<li><a href="https://github.com/BerriAI/litellm/security/advisories">LiteLLM: beveiligingsmeldingen</a></li>
+<li><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html">AWS: cross-Region inference</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types">Microsoft: deploymenttypes in Foundry</a></li>
+<li><a href="https://docs.vllm.ai/en/latest/serving/online_serving/">vLLM: online serving</a></li>
+<li><a href="https://huggingface.co/openai/gpt-oss-120b">OpenAI: modelkaart gpt-oss-120b</a></li>
+<li><a href="https://apisix.apache.org/blog/2025/03/21/ai-gateway-vs-api-gateway-differences-explained/">Apache APISIX: AI-gateway en API-gateway</a></li>
+<li><a href="https://nordicapis.com/api-gateway-and-ai-gateway-do-you-need-both/">Nordic APIs: heb je beide nodig?</a></li>
+</ul>
+</div></section>
+</main>
+<footer class="band deep"><div class="in">
+<p>Dit is een onafhankelijke uitleg, zonder band met LiteLLM, AWS, Microsoft of OpenAI. De configuratiebestanden staan in de <a href="https://github.com/JK-Developing/ai">GitHub-repository</a>.</p>
+</div></footer>
+</body>
+</html>

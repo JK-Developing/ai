@@ -1,0 +1,49 @@
+model_list:
+  # general-chat: Bedrock first, Foundry second
+  - model_name: general-chat
+    litellm_params:
+      model: bedrock/converse/eu.anthropic.claude-sonnet-5-5
+      aws_region_name: eu-central-1
+      order: 1
+  - model_name: general-chat
+    litellm_params:
+      model: azure_ai/mistral-large-3
+      api_base: os.environ/AZURE_AI_API_BASE
+      api_key: os.environ/AZURE_AI_API_KEY
+      order: 2
+
+  # open-chat: one open-weight model, on-premise first
+  - model_name: open-chat
+    litellm_params:
+      model: hosted_vllm/openai/gpt-oss-120b
+      api_base: os.environ/VLLM_API_BASE
+      api_key: os.environ/VLLM_API_KEY
+      order: 1
+  - model_name: open-chat
+    litellm_params:
+      model: azure_ai/gpt-oss-120b
+      api_base: os.environ/AZURE_AI_API_BASE
+      api_key: os.environ/AZURE_AI_API_KEY
+      order: 2
+
+  # confidential-chat: on-premise only
+  - model_name: confidential-chat
+    litellm_params:
+      model: hosted_vllm/openai/gpt-oss-120b
+      api_base: os.environ/VLLM_API_BASE
+      api_key: os.environ/VLLM_API_KEY
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 1
+  timeout: 60
+  allowed_fails: 3
+  cooldown_time: 30
+  # No entry for confidential-chat, on purpose: it stays local
+  fallbacks:
+    - general-chat: ["open-chat"]
+  context_window_fallbacks:
+    - open-chat: ["general-chat"]
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
