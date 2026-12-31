@@ -67,6 +67,26 @@ function run() {
 }
 if (form) { form.addEventListener('change', run); run(); }
 
+// Beginner demo on the start page.
+const demo = document.getElementById('demo');
+const cases = nl ? {
+  normal: ['used', 'idle', 'idle', 'De gateway stuurt gewone vragen eerst naar Bedrock. Het antwoord komt langs dezelfde weg terug.'],
+  secret: ['closed', 'closed', 'used', 'De app geeft aan dat de vraag vertrouwelijk is. De gateway stuurt hem dan alleen naar het model in eigen huis.'],
+  down: ['failed', 'used', 'idle', 'Bedrock reageert niet. De gateway probeert Foundry, en de app krijgt toch antwoord.'],
+  budget: ['idle', 'idle', 'idle', 'Het team heeft zijn budget opgemaakt. De gateway houdt de vraag tegen, dus er komen geen kosten bij.']
+} : {
+  normal: ['used', 'idle', 'idle', 'The gateway sends ordinary questions to Bedrock first. The answer comes back the same way.'],
+  secret: ['closed', 'closed', 'used', 'The app marks the question as confidential. The gateway then sends it only to the model in your own building.'],
+  down: ['failed', 'used', 'idle', 'Bedrock does not respond. The gateway tries Foundry, and the app still gets an answer.'],
+  budget: ['idle', 'idle', 'idle', 'The team has used up its budget. The gateway holds the question back, so no cost is added.']
+};
+function show() {
+  const c = cases[demo.elements.case.value];
+  ['bedrock', 'foundry', 'onprem'].forEach((id, i) => { document.getElementById('h-' + id).className = 'node dest ' + c[i]; });
+  document.getElementById('say').textContent = c[3];
+}
+if (demo) { demo.addEventListener('change', show); show(); }
+
 for (const fig of document.querySelectorAll('.code')) {
   const b = document.createElement('button');
   b.type = 'button'; b.textContent = T.copy;

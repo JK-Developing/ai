@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hoe de gateway een model kiest</title>
+<meta name="description" content="Routering is kiezen waar een vraag heen gaat. Probeer het hieronder: kies een soort vraag, zet een platform uit en kijk wat er gebeurt.">
+<link rel="canonical" href="https://jk-developing.github.io/ai/nl/routing.html">
+<link rel="alternate" hreflang="en" href="https://jk-developing.github.io/ai/en/routing.html">
+<link rel="alternate" hreflang="nl" href="https://jk-developing.github.io/ai/nl/routing.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Naar de inhoud</a>
+<header class="bar">
+<nav aria-label="Pagina's"><a href="./">De basis</a><a href="how.html">Hoe het werkt</a><a href="platforms.html">Platforms</a><a href="routing.html" aria-current="page">Routering</a><a href="litellm.html">LiteLLM</a><a href="api-gateway.html">API-gateway</a><a href="start.html">Beginnen</a></nav>
+<div class="lang"><a href="../en/routing.html" lang="en" hreflang="en" aria-label="English">EN</a><a href="../nl/routing.html" lang="nl" hreflang="nl" aria-label="Nederlands" aria-current="page">NL</a></div>
+</header>
+<main id="main">
+<section class="band ice head"><div class="in"><h1>Hoe de gateway een model kiest</h1><p class="lead">Routering is kiezen waar een vraag heen gaat. Probeer het hieronder: kies een soort vraag, zet een platform uit en kijk wat er gebeurt.</p></div></section>
+<section class="band "><div class="in"><div class="hero">
+<div><p>De app vraagt niet om een merk of model, maar om een naam die jullie zelf kiezen, een <strong>alias</strong>. <code>general-chat</code> is voor gewone vragen, <code>open-chat</code> gebruikt een open-weight model en <code>confidential-chat</code> is voor vertrouwelijke vragen. De code 200 betekent gelukt, 503 betekent niet beschikbaar.</p></div>
+<form id="sim" autocomplete="off">
+<fieldset><legend>De app vraagt om</legend><div class="opts">
+<label><input type="radio" name="alias" value="general-chat" checked>general-chat</label>
+<label><input type="radio" name="alias" value="open-chat">open-chat</label>
+<label><input type="radio" name="alias" value="confidential-chat">confidential-chat</label>
+</div></fieldset>
+<fieldset><legend>De situatie</legend><div class="opts">
+<label><input type="checkbox" name="bedrock" checked>Bedrock</label>
+<label><input type="checkbox" name="foundry" checked>Foundry</label>
+<label><input type="checkbox" name="onprem" checked>On-premise</label>
+<label><input type="checkbox" name="budget">Budget op</label>
+</div></fieldset>
+<div class="map">
+<div class="node app"><b>Je app</b>één sleutel, één adres</div>
+<div class="node gw"><b>AI-gateway</b>controleert, routeert, registreert</div>
+<div class="dests">
+<div class="node dest used" id="d-bedrock"><b>AWS Bedrock</b><span>Geeft antwoord</span></div>
+<div class="node dest idle" id="d-foundry"><b>Microsoft Foundry</b><span>Niet nodig</span></div>
+<div class="node dest idle" id="d-onprem"><b>On-premise</b><span>Niet nodig</span></div>
+</div>
+</div>
+<ol class="log" id="log" aria-live="polite"><li>Sleutel geldig en budget beschikbaar.</li><li>Alias general-chat gekozen.</li><li>Antwoord van Bedrock. De app krijgt 200.</li></ol>
+</form>
+</div></div></section>
+<section class="band ice" id="rules"><div class="in"><h2>Drie routes als voorbeeld</h2>
+<div class="two">
+<div>
+<p>Per alias spreek je af welke plekken de gateway mag gebruiken, en in welke volgorde. Lukt het nergens, dan kan hij uitwijken naar een andere alias. Dat heet een <strong>fallback</strong>.</p>
+<ul class="plain">
+<li><strong>general-chat</strong> gaat naar Bedrock, daarna naar Foundry, en valt dan terug op <code>open-chat</code>.</li>
+<li><strong>open-chat</strong> gebruikt één open-weight model op twee plekken: eerst on-premise, en Foundry als dat niet lukt.</li>
+<li><strong>confidential-chat</strong> blijft on-premise. Ligt dat platform eruit, dan mislukt het verzoek.</li>
+</ul>
+</div>
+<div>
+<p>Dat laatste is de bedoeling. Een fallback is ook een datastroom: als vertrouwelijke prompts mogen terugvallen op een cloudmodel, gebeurt dat juist op de dag dat je eigen platform een storing heeft.</p>
+<p>De gateway weet niet uit zichzelf dat een prompt vertrouwelijk is. De applicatie kiest de alias en de sleutel bepaalt welke aliassen een team mag gebruiken. Geef een team dat alleen met vertrouwelijke data werkt een sleutel voor alleen <code>confidential-chat</code>.</p>
+</div>
+</div>
+<div class="gap scroll"><table class="stack">
+<thead><tr><th>Regel</th><th>Wat hij doet</th><th>Gebruik hem als</th></tr></thead>
+<tbody>
+<tr><th>Prioriteit</th><td data-l="Wat hij doet">Probeert deployments in een vaste volgorde</td><td data-l="Gebruik hem als">Je één platform verkiest en een reserve wilt</td></tr>
+<tr><th>Gewogen</th><td data-l="Wat hij doet">Verdeelt verzoeken op gewicht of op limiet</td><td data-l="Gebruik hem als">Je meerdere deployments van hetzelfde model hebt</td></tr>
+<tr><th>Laagste responstijd</th><td data-l="Wat hij doet">Verkiest de deployment die de laatste tijd het snelst was</td><td data-l="Gebruik hem als">Gebruikers op het antwoord wachten</td></tr>
+<tr><th>Laagste kosten</th><td data-l="Wat hij doet">Verkiest de goedkoopste deployment</td><td data-l="Gebruik hem als">De deployments achter de alias uitwisselbaar zijn</td></tr>
+<tr><th>Tags</th><td data-l="Wat hij doet">Koppelt een label op het verzoek aan een label op de deployment</td><td data-l="Gebruik hem als">Teams of abonnementen een eigen route nodig hebben</td></tr>
+<tr><th>Fallback</th><td data-l="Wat hij doet">Gaat na een fout naar een andere alias</td><td data-l="Gebruik hem als">Een ander model acceptabel is</td></tr>
+<tr><th>Fallback op contextvenster</th><td data-l="Wat hij doet">Gaat naar een andere alias als de prompt te lang is</td><td data-l="Gebruik hem als">Het eerste model een kleiner contextvenster heeft</td></tr>
+<tr><th>Afkoelperiode</th><td data-l="Wat hij doet">Slaat een deployment na herhaalde fouten een tijd over</td><td data-l="Gebruik hem als">Altijd, zodat een haperend platform niet elk verzoek vertraagt</td></tr>
+</tbody></table></div>
+<p class="gap">Een <strong>deployment</strong> is één model op één adres.</p>
+<p>Een ander model geeft andere antwoorden. Test je prompts op elk model in een fallbackketen, zeker als je tool calls of gestructureerde uitvoer gebruikt.</p><p class="links"><a class="more" href="config.html">Bekijk de bijbehorende configuratie</a></p></div></section>
+<section class="band next"><div class="in"><p class="lead">Verder met <a href="litellm.html">LiteLLM</a></p></div></section>
+</main>
+<footer class="band deep"><div class="in">
+<p class="links"><a class="more" href="config.html">Voorbeeldconfiguratie</a><a class="more" href="terms.html">Begrippen en bronnen</a></p>
+<p>Dit is een onafhankelijke uitleg, zonder band met LiteLLM, AWS, Microsoft of OpenAI. <a href="https://github.com/JK-Developing/ai">Bekijk de bestanden op GitHub</a></p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What LiteLLM can do</title>
+<meta name="description" content="LiteLLM is software you install to get your own AI gateway. The core is free and open source.">
+<link rel="canonical" href="https://jk-developing.github.io/ai/en/litellm.html">
+<link rel="alternate" hreflang="en" href="https://jk-developing.github.io/ai/en/litellm.html">
+<link rel="alternate" hreflang="nl" href="https://jk-developing.github.io/ai/nl/litellm.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+<nav aria-label="Pages"><a href="./">The basics</a><a href="how.html">How it works</a><a href="platforms.html">Platforms</a><a href="routing.html">Routing</a><a href="litellm.html" aria-current="page">LiteLLM</a><a href="api-gateway.html">API gateway</a><a href="start.html">Getting started</a></nav>
+<div class="lang"><a href="../en/litellm.html" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a><a href="../nl/litellm.html" lang="nl" hreflang="nl" aria-label="Nederlands">NL</a></div>
+</header>
+<main id="main">
+<section class="band ice head"><div class="in"><h1>What LiteLLM can do</h1><p class="lead">LiteLLM is software you install to get your own AI gateway. The core is free and open source.</p></div></section>
+<section class="band "><div class="in"><div class="two">
+<div><p>LiteLLM is an open-source project with two forms. The Python SDK is a library for one application. The proxy server is the AI gateway: a service you host yourself, with an admin interface, that offers more than 100 model providers through an OpenAI-compatible API.</p></div>
+<div><p>Most applications already written for the OpenAI SDK only need a new base URL, key and model name. The proxy needs PostgreSQL for keys and spend. Add Redis once you run more than one worker, so that they share limits and cache.</p></div>
+</div>
+<div class="three gap">
+<div><h3>Access</h3><ul class="plain"><li>Virtual keys per team or application, so provider keys stay on the server</li><li>A list of allowed models per key</li><li>Users and teams with their own settings</li></ul></div>
+<div><h3>Cost</h3><ul class="plain"><li>Spend per key, user, team and tag</li><li>Budgets that reset per period. Over budget, the gateway answers 422 by default</li><li>Limits on requests and tokens per minute</li></ul></div>
+<div><h3>Reliability</h3><ul class="plain"><li>Load balancing, retries and cooldowns</li><li>Fallbacks on errors, long prompts and content policy refusals</li><li>Health checks per model</li></ul></div>
+<div><h3>Safety</h3><ul class="plain"><li>Guardrails before, during and after the model call</li><li>Masking of personal data with Presidio</li><li>Connections to services such as Bedrock Guardrails</li></ul></div>
+<div><h3>Speed</h3><ul class="plain"><li>Exact caching in Redis or object storage</li><li>Semantic caching on similar questions. Avoid this for agents, where a near match can be a wrong answer</li></ul></div>
+<div><h3>Insight and agents</h3><ul class="plain"><li>Logs and metrics to tools such as Prometheus and Langfuse</li><li>A gateway for MCP tools, with permissions per key or team</li></ul></div>
+</div>
+
+<h3 class="gap">Open source or Enterprise</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Part</th><th>Open source (MIT)</th><th>Enterprise licence</th></tr></thead>
+<tbody>
+<tr><th>Gateway</th><td data-l="Open source">Routing, fallbacks, caching and load balancing</td><td data-l="Enterprise">The same gateway, unlocked with a licence key</td></tr>
+<tr><th>Sign-in</th><td data-l="Open source">Virtual keys, and SSO for up to 5 users</td><td data-l="Enterprise">SSO without that limit, and JWT authentication</td></tr>
+<tr><th>Budgets</th><td data-l="Open source">Per key, user and team</td><td data-l="Enterprise">Also per organisation, per project and per model</td></tr>
+<tr><th>Guardrails</th><td data-l="Open source">Custom guardrails and Presidio</td><td data-l="Enterprise">Several built-in integrations, set per key or team</td></tr>
+<tr><th>Audit and secrets</th><td data-l="Open source">Spend logs</td><td data-l="Enterprise">Audit logs and secret managers such as Azure Key Vault</td></tr>
+</tbody></table></div>
+
+<div class="two gap">
+<div>
+<h3>Before you go live</h3>
+<ul class="plain">
+<li>Keep the gateway and its admin interface off the public internet.</li>
+<li>Run at least two instances. The gateway is now a dependency of every AI application.</li>
+<li>Give applications virtual keys, never the master key.</li>
+<li>Keep the master key and salt key in a secret store. Do not change the salt key after storing credentials.</li>
+<li>Decide whether prompts are logged at all, and for how long.</li>
+<li>Pin an exact version, verify the image signature, and patch often.</li>
+</ul>
+</div>
+<div class="warn">
+<h3>Take updates seriously</h3>
+<p>A gateway holds the credentials for all your platforms, which makes it a target. In 2026, malicious LiteLLM packages were published twice: 1.82.7 and 1.82.8 on 24 March, and 1.107.0 on 21 October. The October attack also reached the Docker tags <code>latest</code> and <code>main-stable</code> for a few hours.</p>
+<p>On 18 December, critical proxy vulnerabilities were disclosed. The fixes are in 1.108.33, 1.112.9, 1.113.7 and 1.114.1. Check the <a href="https://github.com/BerriAI/litellm/security/advisories">current advisories</a> before you choose a version.</p>
+</div>
+</div><p class="links"><a class="more" href="config.html">See an example configuration</a></p></div></section>
+<section class="band next"><div class="in"><p class="lead">Continue with <a href="config.html">Example configuration</a></p></div></section>
+</main>
+<footer class="band deep"><div class="in">
+<p class="links"><a class="more" href="config.html">Example configuration</a><a class="more" href="terms.html">Terms and sources</a></p>
+<p>This is an independent explanation, not affiliated with LiteLLM, AWS, Microsoft or OpenAI. <a href="https://github.com/JK-Developing/ai">See the files on GitHub</a></p>
+</div></footer>
+</body>
+</html>

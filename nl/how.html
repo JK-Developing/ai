@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hoe een vraag door de gateway gaat</title>
+<meta name="description" content="Een vraag aan een AI-model gaat in acht korte stappen door de gateway. Meestal merkt de gebruiker daar niets van.">
+<link rel="canonical" href="https://jk-developing.github.io/ai/nl/how.html">
+<link rel="alternate" hreflang="en" href="https://jk-developing.github.io/ai/en/how.html">
+<link rel="alternate" hreflang="nl" href="https://jk-developing.github.io/ai/nl/how.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Naar de inhoud</a>
+<header class="bar">
+<nav aria-label="Pagina's"><a href="./">De basis</a><a href="how.html" aria-current="page">Hoe het werkt</a><a href="platforms.html">Platforms</a><a href="routing.html">Routering</a><a href="litellm.html">LiteLLM</a><a href="api-gateway.html">API-gateway</a><a href="start.html">Beginnen</a></nav>
+<div class="lang"><a href="../en/how.html" lang="en" hreflang="en" aria-label="English">EN</a><a href="../nl/how.html" lang="nl" hreflang="nl" aria-label="Nederlands" aria-current="page">NL</a></div>
+</header>
+<main id="main">
+<section class="band ice head"><div class="in"><h1>Hoe een vraag door de gateway gaat</h1><p class="lead">Een vraag aan een AI-model gaat in acht korte stappen door de gateway. Meestal merkt de gebruiker daar niets van.</p></div></section>
+<section class="band "><div class="in"><ol class="steps">
+<li><h3>Herkennen</h3>De gateway controleert de sleutel of het token en vindt daarmee het team, de toegestane modellen en de limieten.</li>
+<li><h3>Limieten controleren</h3>Hij vergelijkt het verzoek met het budget en met de limieten op verzoeken en tokens per minuut.</li>
+<li><h3>Prompt controleren</h3>Guardrails kunnen persoonsgegevens maskeren, geheimen blokkeren of een poging tot prompt injection weigeren.</li>
+<li><h3>In de cache kijken</h3>Staat caching aan en is dezelfde vraag al beantwoord, dan gaat het bewaarde antwoord direct terug.</li>
+<li><h3>Model kiezen</h3>Achter de alias zitten een of meer deployments. Prioriteit, belasting en beschikbaarheid bepalen welke het wordt.</li>
+<li><h3>Vertalen en aanroepen</h3>De gateway zet het verzoek om naar het formaat van het platform en ondertekent het met de juiste inloggegevens.</li>
+<li><h3>Antwoord controleren</h3>Guardrails kunnen ook de uitvoer controleren. Bij streaming moet dat op stukken tekst.</li>
+<li><h3>Vastleggen</h3>Tokens, kosten, responstijd en het gebruikte model worden bij de sleutel en het team geregistreerd.</li>
+</ol></div></section>
+<section class="band next"><div class="in"><p class="lead">Verder met <a href="platforms.html">Platforms</a></p></div></section>
+</main>
+<footer class="band deep"><div class="in">
+<p class="links"><a class="more" href="config.html">Voorbeeldconfiguratie</a><a class="more" href="terms.html">Begrippen en bronnen</a></p>
+<p>Dit is een onafhankelijke uitleg, zonder band met LiteLLM, AWS, Microsoft of OpenAI. <a href="https://github.com/JK-Developing/ai">Bekijk de bestanden op GitHub</a></p>
+</div></footer>
+</body>
+</html>

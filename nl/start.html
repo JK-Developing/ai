@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zelf beginnen</title>
+<meta name="description" content="Je hoeft niet alles tegelijk te regelen. Begin met één app en één model, en breid daarna uit.">
+<link rel="canonical" href="https://jk-developing.github.io/ai/nl/start.html">
+<link rel="alternate" hreflang="en" href="https://jk-developing.github.io/ai/en/start.html">
+<link rel="alternate" hreflang="nl" href="https://jk-developing.github.io/ai/nl/start.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Naar de inhoud</a>
+<header class="bar">
+<nav aria-label="Pagina's"><a href="./">De basis</a><a href="how.html">Hoe het werkt</a><a href="platforms.html">Platforms</a><a href="routing.html">Routering</a><a href="litellm.html">LiteLLM</a><a href="api-gateway.html">API-gateway</a><a href="start.html" aria-current="page">Beginnen</a></nav>
+<div class="lang"><a href="../en/start.html" lang="en" hreflang="en" aria-label="English">EN</a><a href="../nl/start.html" lang="nl" hreflang="nl" aria-label="Nederlands" aria-current="page">NL</a></div>
+</header>
+<main id="main">
+<section class="band ice head"><div class="in"><h1>Zelf beginnen</h1><p class="lead">Je hoeft niet alles tegelijk te regelen. Begin met één app en één model, en breid daarna uit.</p></div></section>
+<section class="band "><div class="in"><h2>Begin klein, met één applicatie</h2>
+<ol class="steps">
+<li><h3>Classificeren</h3>Spreek af welke data naar welk platform mag. Dat wordt je lijst met aliassen.</li>
+<li><h3>Eén platform koppelen</h3>Begin met het platform dat je al hebt, met één alias en één applicatie.</li>
+<li><h3>Limieten instellen</h3>Geef elk team vanaf de eerste dag een eigen sleutel en budget.</li>
+<li><h3>Tweede platform toevoegen</h3>Test je prompts erop en maak het daarna de fallback. Zet het eerste platform uit om te bewijzen dat het werkt.</li>
+</ol>
+<div class="two gap">
+<div><h3>Wanneer je geen gateway nodig hebt</h3>
+<p>Eén applicatie met één modelplatform en één team kan dat platform rechtstreeks aanroepen. Een gateway voegt dan een extra netwerkstap, een database en patchwerk toe, en levert weinig op. Kijk er opnieuw naar als er een tweede team, een tweede platform of een dataregel bij komt.</p></div>
+<div><h3>Wat een gateway niet oplost</h3>
+<p>Hij maakt de antwoorden van een model niet juist, en guardrails missen dingen. Hij vervangt de rechtencontrole in je applicatie niet, en hij bepaalt niet of je persoonsgegevens rechtmatig verwerkt.</p></div>
+</div></div></section>
+<section class="band next"><div class="in"><p class="lead">Verder met <a href="terms.html">Begrippen en bronnen</a></p></div></section>
+</main>
+<footer class="band deep"><div class="in">
+<p class="links"><a class="more" href="config.html">Voorbeeldconfiguratie</a><a class="more" href="terms.html">Begrippen en bronnen</a></p>
+<p>Dit is een onafhankelijke uitleg, zonder band met LiteLLM, AWS, Microsoft of OpenAI. <a href="https://github.com/JK-Developing/ai">Bekijk de bestanden op GitHub</a></p>
+</div></footer>
+</body>
+</html>

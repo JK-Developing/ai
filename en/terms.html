@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terms and sources</title>
+<meta name="description" content="The most important words in one place, with the sources behind this site.">
+<link rel="canonical" href="https://jk-developing.github.io/ai/en/terms.html">
+<link rel="alternate" hreflang="en" href="https://jk-developing.github.io/ai/en/terms.html">
+<link rel="alternate" hreflang="nl" href="https://jk-developing.github.io/ai/nl/terms.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+<nav aria-label="Pages"><a href="./">The basics</a><a href="how.html">How it works</a><a href="platforms.html">Platforms</a><a href="routing.html">Routing</a><a href="litellm.html">LiteLLM</a><a href="api-gateway.html">API gateway</a><a href="start.html">Getting started</a></nav>
+<div class="lang"><a href="../en/terms.html" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a><a href="../nl/terms.html" lang="nl" hreflang="nl" aria-label="Nederlands">NL</a></div>
+</header>
+<main id="main">
+<section class="band ice head"><div class="in"><h1>Terms and sources</h1><p class="lead">The most important words in one place, with the sources behind this site.</p></div></section>
+<section class="band " id="terms"><div class="in"><h2>Terms</h2>
+<dl>
+<div><dt>Alias</dt><dd>The model name that applications use. The gateway links it to real deployments.</dd></div>
+<div><dt>Deployment</dt><dd>One model at one address, for example a model in one AWS region.</dd></div>
+<div><dt>Token</dt><dd>A piece of text, often part of a word. Models count and bill in tokens.</dd></div>
+<div><dt>Context window</dt><dd>The number of tokens a model can handle in one request, prompt and answer together.</dd></div>
+<div><dt>Guardrail</dt><dd>An automatic check on a prompt or an answer.</dd></div>
+<div><dt>Virtual key</dt><dd>A key issued by the gateway, with its own models, limits and budget.</dd></div>
+<div><dt>Inference</dt><dd>Using a trained model to produce an answer.</dd></div>
+<div><dt>MCP</dt><dd>Model Context Protocol, a standard for giving models access to tools and data.</dd></div>
+</dl></div></section>
+<section class="band ice" id="sources"><div class="in"><h2>Sources</h2>
+<p>Checked on 31 December 2026. The LiteLLM, vLLM and gpt-oss sources were read in full or in part. The AWS and Microsoft pages were checked through search summaries only, so confirm data residency there before you decide.</p>
+<ul class="src">
+<li><a href="https://docs.litellm.ai/docs/simple_proxy/">LiteLLM: AI gateway</a></li>
+<li><a href="https://docs.litellm.ai/docs/routing">LiteLLM: routing</a></li>
+<li><a href="https://docs.litellm.ai/docs/proxy/reliability">LiteLLM: fallbacks</a></li>
+<li><a href="https://docs.litellm.ai/docs/proxy/virtual_keys">LiteLLM: virtual keys</a></li>
+<li><a href="https://docs.litellm.ai/docs/enterprise">LiteLLM: Enterprise</a></li>
+<li><a href="https://docs.litellm.ai/docs/providers/bedrock">LiteLLM: Bedrock</a></li>
+<li><a href="https://docs.litellm.ai/docs/providers/azure_ai">LiteLLM: Azure AI Foundry</a></li>
+<li><a href="https://docs.litellm.ai/docs/providers/vllm">LiteLLM: vLLM</a></li>
+<li><a href="https://docs.litellm.ai/docs/proxy/security_best_practices">LiteLLM: security best practices</a></li>
+<li><a href="https://docs.litellm.ai/blog/security-update-march-2026">LiteLLM: March 2026 incident</a></li>
+<li><a href="https://docs.litellm.ai/blog/security-incident-oct-21-2026">LiteLLM: October 2026 incident</a></li>
+<li><a href="https://github.com/BerriAI/litellm/security/advisories">LiteLLM: security advisories</a></li>
+<li><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html">AWS: cross-Region inference</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types">Microsoft: deployment types in Foundry</a></li>
+<li><a href="https://docs.vllm.ai/en/latest/serving/online_serving/">vLLM: online serving</a></li>
+<li><a href="https://huggingface.co/openai/gpt-oss-120b">OpenAI: gpt-oss-120b model card</a></li>
+<li><a href="https://apisix.apache.org/blog/2025/03/21/ai-gateway-vs-api-gateway-differences-explained/">Apache APISIX: AI gateway and API gateway</a></li>
+<li><a href="https://nordicapis.com/api-gateway-and-ai-gateway-do-you-need-both/">Nordic APIs: do you need both?</a></li>
+</ul></div></section>
+<section class="band next"><div class="in"><p class="lead">Continue with <a href="./">The basics</a></p></div></section>
+</main>
+<footer class="band deep"><div class="in">
+<p class="links"><a class="more" href="config.html">Example configuration</a><a class="more" href="terms.html">Terms and sources</a></p>
+<p>This is an independent explanation, not affiliated with LiteLLM, AWS, Microsoft or OpenAI. <a href="https://github.com/JK-Developing/ai">See the files on GitHub</a></p>
+</div></footer>
+</body>
+</html>

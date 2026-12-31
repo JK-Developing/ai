@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI-gateway en API-gateway</title>
+<meta name="description" content="Een API-gateway bewaakt gewone verbindingen tussen programma&#x27;s. Een AI-gateway doet dat voor AI-modellen, en let ook op tokens, kosten en inhoud.">
+<link rel="canonical" href="https://jk-developing.github.io/ai/nl/api-gateway.html">
+<link rel="alternate" hreflang="en" href="https://jk-developing.github.io/ai/en/api-gateway.html">
+<link rel="alternate" hreflang="nl" href="https://jk-developing.github.io/ai/nl/api-gateway.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Naar de inhoud</a>
+<header class="bar">
+<nav aria-label="Pagina's"><a href="./">De basis</a><a href="how.html">Hoe het werkt</a><a href="platforms.html">Platforms</a><a href="routing.html">Routering</a><a href="litellm.html">LiteLLM</a><a href="api-gateway.html" aria-current="page">API-gateway</a><a href="start.html">Beginnen</a></nav>
+<div class="lang"><a href="../en/api-gateway.html" lang="en" hreflang="en" aria-label="English">EN</a><a href="../nl/api-gateway.html" lang="nl" hreflang="nl" aria-label="Nederlands" aria-current="page">NL</a></div>
+</header>
+<main id="main">
+<section class="band ice head"><div class="in"><h1>AI-gateway en API-gateway</h1><p class="lead">Een API-gateway bewaakt gewone verbindingen tussen programma's. Een AI-gateway doet dat voor AI-modellen, en let ook op tokens, kosten en inhoud.</p></div></section>
+<section class="band " id="compare"><div class="in"><h2>Een API-gateway telt verzoeken, een AI-gateway begrijpt ze</h2>
+<p class="lead">Beide staan voor een dienst en regelen toegang, limieten en logging. Het verschil is wat ze van het verkeer weten. Voor een API-gateway is een prompt gewoon de inhoud van een verzoek. Een AI-gateway leest het model, de tokens en de inhoud, en handelt daarnaar.</p>
+<div class="gap scroll"><table class="stack">
+<thead><tr><th>Onderwerp</th><th>API-gateway</th><th>AI-gateway</th></tr></thead>
+<tbody>
+<tr><th>Beschermt</th><td data-l="API-gateway">Je eigen API's, tegen aanroepers</td><td data-l="AI-gateway">Het gebruik van modellen, door je applicaties</td></tr>
+<tr><th>Limieten op</th><td data-l="API-gateway">Verzoeken per seconde</td><td data-l="AI-gateway">Tokens, verzoeken en geld</td></tr>
+<tr><th>Kosten van één aanroep</th><td data-l="API-gateway">Ongeveer steeds hetzelfde</td><td data-l="AI-gateway">Hangt af van model, prompt en lengte van het antwoord</td></tr>
+<tr><th>Routeert op</th><td data-l="API-gateway">Pad, host, header en versie</td><td data-l="AI-gateway">Modelalias, prijs, responstijd, contextlengte en beleid</td></tr>
+<tr><th>Als een backend uitvalt</th><td data-l="API-gateway">Een andere instantie van dezelfde dienst</td><td data-l="AI-gateway">Mogelijk een ander model van een andere aanbieder</td></tr>
+<tr><th>Cachet op</th><td data-l="API-gateway">URL en headers</td><td data-l="AI-gateway">De volledige prompt, of de betekenis ervan</td></tr>
+<tr><th>Controleert inhoud op</th><td data-l="API-gateway">Schema, omvang en bekende aanvalspatronen</td><td data-l="AI-gateway">Persoonsgegevens, prompt injection en ongewenste uitvoer</td></tr>
+<tr><th>Vertaalt</th><td data-l="API-gateway">Soms, tussen protocollen zoals REST en gRPC</td><td data-l="AI-gateway">Ja, tussen de formaten van modelaanbieders</td></tr>
+<tr><th>Rapporteert</th><td data-l="API-gateway">Statuscodes, responstijd en verkeer</td><td data-l="AI-gateway">Ook tokens, kosten per team en gebruikt model</td></tr>
+</tbody></table></div>
+<h3 class="gap">De meeste organisaties gebruiken beide</h3>
+<ol class="chain">
+<li><b>Gebruiker of partner</b>roept aan van buiten</li>
+<li><b>API-gateway</b>TLS, inloggen, bescherming van je API's</li>
+<li><b>Je applicatie</b>stelt de prompt samen</li>
+<li class="hi"><b>AI-gateway</b>modeltoegang, budget, routering</li>
+<li><b>Inference-platform</b>maakt het antwoord</li>
+</ol>
+<p>De grens vervaagt. Producten zoals Kong, Apache APISIX en Azure API Management hebben AI-functies gekregen. Gebruik je er al een, kijk dan eerst of de tokenlimieten, modelroutering en kostenrapporten daarvan genoeg zijn. Een aparte AI-gateway is zinvol als je meerdere modelplatforms gebruikt of budgetten per team nodig hebt.</p></div></section>
+<section class="band next"><div class="in"><p class="lead">Verder met <a href="start.html">Beginnen</a></p></div></section>
+</main>
+<footer class="band deep"><div class="in">
+<p class="links"><a class="more" href="config.html">Voorbeeldconfiguratie</a><a class="more" href="terms.html">Begrippen en bronnen</a></p>
+<p>Dit is een onafhankelijke uitleg, zonder band met LiteLLM, AWS, Microsoft of OpenAI. <a href="https://github.com/JK-Developing/ai">Bekijk de bestanden op GitHub</a></p>
+</div></footer>
+</body>
+</html>

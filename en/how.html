@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How a question passes through the gateway</title>
+<meta name="description" content="A question to an AI model passes through the gateway in eight short steps. Most of the time, the user notices nothing.">
+<link rel="canonical" href="https://jk-developing.github.io/ai/en/how.html">
+<link rel="alternate" hreflang="en" href="https://jk-developing.github.io/ai/en/how.html">
+<link rel="alternate" hreflang="nl" href="https://jk-developing.github.io/ai/nl/how.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+<nav aria-label="Pages"><a href="./">The basics</a><a href="how.html" aria-current="page">How it works</a><a href="platforms.html">Platforms</a><a href="routing.html">Routing</a><a href="litellm.html">LiteLLM</a><a href="api-gateway.html">API gateway</a><a href="start.html">Getting started</a></nav>
+<div class="lang"><a href="../en/how.html" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a><a href="../nl/how.html" lang="nl" hreflang="nl" aria-label="Nederlands">NL</a></div>
+</header>
+<main id="main">
+<section class="band ice head"><div class="in"><h1>How a question passes through the gateway</h1><p class="lead">A question to an AI model passes through the gateway in eight short steps. Most of the time, the user notices nothing.</p></div></section>
+<section class="band "><div class="in"><ol class="steps">
+<li><h3>Identify</h3>The gateway checks the caller's key or token and finds the team, the allowed models and the limits.</li>
+<li><h3>Check limits</h3>It compares the request with the budget and with the limits on requests and tokens per minute.</li>
+<li><h3>Inspect the prompt</h3>Guardrails can mask personal data, block secrets or refuse a prompt injection attempt.</li>
+<li><h3>Look in the cache</h3>If caching is on and the same question was answered before, the stored answer goes back at once.</li>
+<li><h3>Choose a model</h3>The alias maps to one or more deployments. Priority, load and health decide which one is used.</li>
+<li><h3>Translate and call</h3>The gateway rewrites the request into the platform's own format and signs it with the platform's credentials.</li>
+<li><h3>Inspect the answer</h3>Guardrails can check the output too. With streaming, this has to happen on partial text.</li>
+<li><h3>Record</h3>Tokens, cost, latency and the model used are logged against the key and the team.</li>
+</ol></div></section>
+<section class="band next"><div class="in"><p class="lead">Continue with <a href="platforms.html">Platforms</a></p></div></section>
+</main>
+<footer class="band deep"><div class="in">
+<p class="links"><a class="more" href="config.html">Example configuration</a><a class="more" href="terms.html">Terms and sources</a></p>
+<p>This is an independent explanation, not affiliated with LiteLLM, AWS, Microsoft or OpenAI. <a href="https://github.com/JK-Developing/ai">See the files on GitHub</a></p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Begrippen en bronnen</title>
+<meta name="description" content="De belangrijkste woorden op een rij, met de bronnen achter deze site.">
+<link rel="canonical" href="https://jk-developing.github.io/ai/nl/terms.html">
+<link rel="alternate" hreflang="en" href="https://jk-developing.github.io/ai/en/terms.html">
+<link rel="alternate" hreflang="nl" href="https://jk-developing.github.io/ai/nl/terms.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Naar de inhoud</a>
+<header class="bar">
+<nav aria-label="Pagina's"><a href="./">De basis</a><a href="how.html">Hoe het werkt</a><a href="platforms.html">Platforms</a><a href="routing.html">Routering</a><a href="litellm.html">LiteLLM</a><a href="api-gateway.html">API-gateway</a><a href="start.html">Beginnen</a></nav>
+<div class="lang"><a href="../en/terms.html" lang="en" hreflang="en" aria-label="English">EN</a><a href="../nl/terms.html" lang="nl" hreflang="nl" aria-label="Nederlands" aria-current="page">NL</a></div>
+</header>
+<main id="main">
+<section class="band ice head"><div class="in"><h1>Begrippen en bronnen</h1><p class="lead">De belangrijkste woorden op een rij, met de bronnen achter deze site.</p></div></section>
+<section class="band " id="terms"><div class="in"><h2>Begrippen</h2>
+<dl>
+<div><dt>Alias</dt><dd>De modelnaam die applicaties gebruiken. De gateway koppelt die aan echte deployments.</dd></div>
+<div><dt>Deployment</dt><dd>Eén model op één adres, bijvoorbeeld een model in één AWS-regio.</dd></div>
+<div><dt>Token</dt><dd>Een stukje tekst, vaak een deel van een woord. Modellen tellen en rekenen af in tokens.</dd></div>
+<div><dt>Contextvenster</dt><dd>Het aantal tokens dat een model in één verzoek aankan, prompt en antwoord samen.</dd></div>
+<div><dt>Guardrail</dt><dd>Een automatische controle op een prompt of een antwoord.</dd></div>
+<div><dt>Virtuele sleutel</dt><dd>Een sleutel die de gateway uitgeeft, met eigen modellen, limieten en budget.</dd></div>
+<div><dt>Inference</dt><dd>Een getraind model gebruiken om een antwoord te maken.</dd></div>
+<div><dt>MCP</dt><dd>Model Context Protocol, een standaard om modellen toegang te geven tot tools en data.</dd></div>
+</dl></div></section>
+<section class="band ice" id="sources"><div class="in"><h2>Bronnen</h2>
+<p>Gecontroleerd op 31 december 2026. De bronnen van LiteLLM, vLLM en gpt-oss zijn geheel of gedeeltelijk gelezen. De pagina's van AWS en Microsoft zijn alleen via samenvattingen van zoekresultaten gecontroleerd. Bevestig daar dus zelf waar data wordt verwerkt voordat je een keuze maakt.</p>
+<ul class="src">
+<li><a href="https://docs.litellm.ai/docs/simple_proxy/">LiteLLM: AI-gateway</a></li>
+<li><a href="https://docs.litellm.ai/docs/routing">LiteLLM: routering</a></li>
+<li><a href="https://docs.litellm.ai/docs/proxy/reliability">LiteLLM: fallbacks</a></li>
+<li><a href="https://docs.litellm.ai/docs/proxy/virtual_keys">LiteLLM: virtuele sleutels</a></li>
+<li><a href="https://docs.litellm.ai/docs/enterprise">LiteLLM: Enterprise</a></li>
+<li><a href="https://docs.litellm.ai/docs/providers/bedrock">LiteLLM: Bedrock</a></li>
+<li><a href="https://docs.litellm.ai/docs/providers/azure_ai">LiteLLM: Azure AI Foundry</a></li>
+<li><a href="https://docs.litellm.ai/docs/providers/vllm">LiteLLM: vLLM</a></li>
+<li><a href="https://docs.litellm.ai/docs/proxy/security_best_practices">LiteLLM: beveiligingsadvies</a></li>
+<li><a href="https://docs.litellm.ai/blog/security-update-march-2026">LiteLLM: incident maart 2026</a></li>
+<li><a href="https://docs.litellm.ai/blog/security-incident-oct-21-2026">LiteLLM: incident oktober 2026</a></li>
+<li><a href="https://github.com/BerriAI/litellm/security/advisories">LiteLLM: beveiligingsmeldingen</a></li>
+<li><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html">AWS: cross-Region inference</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types">Microsoft: deploymenttypes in Foundry</a></li>
+<li><a href="https://docs.vllm.ai/en/latest/serving/online_serving/">vLLM: online serving</a></li>
+<li><a href="https://huggingface.co/openai/gpt-oss-120b">OpenAI: modelkaart gpt-oss-120b</a></li>
+<li><a href="https://apisix.apache.org/blog/2025/03/21/ai-gateway-vs-api-gateway-differences-explained/">Apache APISIX: AI-gateway en API-gateway</a></li>
+<li><a href="https://nordicapis.com/api-gateway-and-ai-gateway-do-you-need-both/">Nordic APIs: heb je beide nodig?</a></li>
+</ul></div></section>
+<section class="band next"><div class="in"><p class="lead">Verder met <a href="./">De basis</a></p></div></section>
+</main>
+<footer class="band deep"><div class="in">
+<p class="links"><a class="more" href="config.html">Voorbeeldconfiguratie</a><a class="more" href="terms.html">Begrippen en bronnen</a></p>
+<p>Dit is een onafhankelijke uitleg, zonder band met LiteLLM, AWS, Microsoft of OpenAI. <a href="https://github.com/JK-Developing/ai">Bekijk de bestanden op GitHub</a></p>
+</div></footer>
+</body>
+</html>

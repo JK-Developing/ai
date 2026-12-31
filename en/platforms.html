@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where AI models run</title>
+<meta name="description" content="An AI model has to run somewhere. That can be in the cloud at Amazon or Microsoft, or on computers your organisation owns.">
+<link rel="canonical" href="https://jk-developing.github.io/ai/en/platforms.html">
+<link rel="alternate" hreflang="en" href="https://jk-developing.github.io/ai/en/platforms.html">
+<link rel="alternate" hreflang="nl" href="https://jk-developing.github.io/ai/nl/platforms.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+<nav aria-label="Pages"><a href="./">The basics</a><a href="how.html">How it works</a><a href="platforms.html" aria-current="page">Platforms</a><a href="routing.html">Routing</a><a href="litellm.html">LiteLLM</a><a href="api-gateway.html">API gateway</a><a href="start.html">Getting started</a></nav>
+<div class="lang"><a href="../en/platforms.html" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a><a href="../nl/platforms.html" lang="nl" hreflang="nl" aria-label="Nederlands">NL</a></div>
+</header>
+<main id="main">
+<section class="band ice head"><div class="in"><h1>Where AI models run</h1><p class="lead">An AI model has to run somewhere. That can be in the cloud at Amazon or Microsoft, or on computers your organisation owns.</p></div></section>
+<section class="band " id="destinations"><div class="in"><div class="three">
+<div><h3>AWS Bedrock</h3>
+<p>A managed AWS service with models from several providers behind one API. It fits organisations that already run on AWS, because access is controlled with IAM roles and the bill arrives with the rest.</p>
+<p>In Europe, choose the inference profile deliberately. A geographic EU profile keeps processing in EU regions. A global profile may process the request in any supported commercial region.</p></div>
+<div><h3>Microsoft Foundry</h3>
+<p>Formerly Azure AI Foundry, and before that Azure AI Studio. It offers OpenAI models next to models from other providers, with sign-in through Microsoft Entra ID.</p>
+<p>The deployment type decides where data is processed. Global may use any Azure region. Data Zone stays inside the US, EU or APAC zone. Stored data stays in the chosen Azure geography in both cases.</p></div>
+<div><h3>On-premise open-weight</h3>
+<p>Open-weight means you can download the trained model and run it yourself, under the terms of its licence. Training data and training code are often not published. vLLM can serve such a model through an OpenAI-compatible API.</p>
+<p>Prompts stay in your own network, and you carry the hardware, updates and capacity. As an indication, OpenAI states that gpt-oss-120b (Apache 2.0) fits on a single 80 GB GPU.</p></div>
+</div>
+<div class="gap scroll"><table class="stack">
+<thead><tr><th>Compare</th><th>Bedrock</th><th>Foundry</th><th>On-premise</th></tr></thead>
+<tbody>
+<tr><th>You pay for</th><td data-l="Bedrock">Tokens, or reserved capacity</td><td data-l="Foundry">Tokens, or reserved capacity</td><td data-l="On-premise">Hardware, power and people, also when idle</td></tr>
+<tr><th>Gateway signs in with</th><td data-l="Bedrock">IAM role</td><td data-l="Foundry">Entra ID or API key</td><td data-l="On-premise">Internal key on a private network</td></tr>
+<tr><th>Strong at</th><td data-l="Bedrock">Model choice inside AWS</td><td data-l="Foundry">OpenAI models and Microsoft integration</td><td data-l="On-premise">Confidential data and steady, high volume</td></tr>
+<tr><th>Watch out for</th><td data-l="Bedrock">Model access and quotas differ per region</td><td data-l="Foundry">New models usually arrive as Global first</td><td data-l="On-premise">Limited peak capacity, and you do the patching</td></tr>
+<tr><th>LiteLLM prefix</th><td data-l="Bedrock"><code>bedrock/</code></td><td data-l="Foundry"><code>azure_ai/</code>, or <code>azure/</code> for Azure OpenAI</td><td data-l="On-premise"><code>hosted_vllm/</code></td></tr>
+</tbody></table></div>
+<p class="gap">Check data terms per model, not per platform. LiteLLM's documentation notes, for example, that some recent Anthropic models on Bedrock only work after you set the account's data retention mode to <code>aws_review</code>.</p></div></section>
+<section class="band ice" id="platform"><div class="in"><h2>The gateway decides, the inference platform computes</h2>
+<div class="two">
+<div>
+<p>An inference platform loads model weights onto accelerators and turns prompts into tokens. It can be a managed service such as Bedrock or Foundry, or software you run yourself, such as vLLM on your own GPUs.</p>
+<p>The gateway runs no models and needs no GPU. It is a network service with a database, and it speaks to every inference platform through that platform's API.</p>
+</div>
+<div>
+<p>You can use either without the other. Together they separate two questions that change at a different pace: who may use which model under which rules, and where that model runs.</p>
+<p>The connection between them is small: an endpoint address, a credential and a model name per deployment. That is why a platform can be added or removed without the applications noticing.</p>
+</div>
+</div>
+<div class="gap scroll"><table class="stack">
+<thead><tr><th>Concern</th><th>AI gateway</th><th>Inference platform</th></tr></thead>
+<tbody>
+<tr><th>Main job</th><td data-l="AI gateway">Access, policy, routing and cost</td><td data-l="Inference platform">Running models fast and reliably</td></tr>
+<tr><th>Scaling</th><td data-l="AI gateway">More stateless workers, with shared Redis and PostgreSQL</td><td data-l="Inference platform">More GPUs or more reserved capacity, plus batching</td></tr>
+<tr><th>Load balancing</th><td data-l="AI gateway">Between platforms, regions and models</td><td data-l="Inference platform">Between replicas of one model</td></tr>
+<tr><th>Caching</th><td data-l="AI gateway">Complete answers</td><td data-l="Inference platform">Computed prompt prefixes (KV cache)</td></tr>
+<tr><th>Key metrics</th><td data-l="AI gateway">Spend per team, error rate, fallbacks</td><td data-l="Inference platform">Time to first token, tokens per second, GPU use</td></tr>
+<tr><th>Usual owner</th><td data-l="AI gateway">Platform or integration team</td><td data-l="Inference platform">Cloud provider, or your infrastructure or ML team</td></tr>
+</tbody></table></div></div></section>
+<section class="band next"><div class="in"><p class="lead">Continue with <a href="routing.html">Routing</a></p></div></section>
+</main>
+<footer class="band deep"><div class="in">
+<p class="links"><a class="more" href="config.html">Example configuration</a><a class="more" href="terms.html">Terms and sources</a></p>
+<p>This is an independent explanation, not affiliated with LiteLLM, AWS, Microsoft or OpenAI. <a href="https://github.com/JK-Developing/ai">See the files on GitHub</a></p>
+</div></footer>
+</body>
+</html>

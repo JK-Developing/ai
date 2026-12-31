@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI gateway and API gateway</title>
+<meta name="description" content="An API gateway guards ordinary connections between programs. An AI gateway does this for AI models, and also watches tokens, cost and content.">
+<link rel="canonical" href="https://jk-developing.github.io/ai/en/api-gateway.html">
+<link rel="alternate" hreflang="en" href="https://jk-developing.github.io/ai/en/api-gateway.html">
+<link rel="alternate" hreflang="nl" href="https://jk-developing.github.io/ai/nl/api-gateway.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+<nav aria-label="Pages"><a href="./">The basics</a><a href="how.html">How it works</a><a href="platforms.html">Platforms</a><a href="routing.html">Routing</a><a href="litellm.html">LiteLLM</a><a href="api-gateway.html" aria-current="page">API gateway</a><a href="start.html">Getting started</a></nav>
+<div class="lang"><a href="../en/api-gateway.html" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a><a href="../nl/api-gateway.html" lang="nl" hreflang="nl" aria-label="Nederlands">NL</a></div>
+</header>
+<main id="main">
+<section class="band ice head"><div class="in"><h1>AI gateway and API gateway</h1><p class="lead">An API gateway guards ordinary connections between programs. An AI gateway does this for AI models, and also watches tokens, cost and content.</p></div></section>
+<section class="band " id="compare"><div class="in"><h2>An API gateway counts requests, an AI gateway understands them</h2>
+<p class="lead">Both sit in front of services and handle access, limits and logging. The difference is what they know about the traffic. To an API gateway, a prompt is just a request body. An AI gateway reads the model, the tokens and the content, and acts on them.</p>
+<div class="gap scroll"><table class="stack">
+<thead><tr><th>Topic</th><th>API gateway</th><th>AI gateway</th></tr></thead>
+<tbody>
+<tr><th>Protects</th><td data-l="API gateway">Your own APIs, from callers</td><td data-l="AI gateway">Use of models, by your applications</td></tr>
+<tr><th>Limits on</th><td data-l="API gateway">Requests per second</td><td data-l="AI gateway">Tokens, requests and money</td></tr>
+<tr><th>Cost of one call</th><td data-l="API gateway">Roughly the same each time</td><td data-l="AI gateway">Depends on model, prompt and answer length</td></tr>
+<tr><th>Routes on</th><td data-l="API gateway">Path, host, header and version</td><td data-l="AI gateway">Model alias, price, latency, context length and policy</td></tr>
+<tr><th>When a backend fails</th><td data-l="API gateway">Another instance of the same service</td><td data-l="AI gateway">Possibly another model from another provider</td></tr>
+<tr><th>Caches on</th><td data-l="API gateway">URL and headers</td><td data-l="AI gateway">The full prompt, or its meaning</td></tr>
+<tr><th>Checks content for</th><td data-l="API gateway">Schema, size and known attack patterns</td><td data-l="AI gateway">Personal data, prompt injection and unwanted output</td></tr>
+<tr><th>Translates</th><td data-l="API gateway">Sometimes, between protocols such as REST and gRPC</td><td data-l="AI gateway">Yes, between the formats of model providers</td></tr>
+<tr><th>Reports</th><td data-l="API gateway">Status codes, latency and traffic</td><td data-l="AI gateway">Also tokens, cost per team and model used</td></tr>
+</tbody></table></div>
+<h3 class="gap">Most organisations use both</h3>
+<ol class="chain">
+<li><b>User or partner</b>calls from outside</li>
+<li><b>API gateway</b>TLS, sign-in, protection of your APIs</li>
+<li><b>Your application</b>builds the prompt</li>
+<li class="hi"><b>AI gateway</b>model access, budget, routing</li>
+<li><b>Inference platform</b>generates the answer</li>
+</ol>
+<p>The boundary is getting less sharp. Products such as Kong, Apache APISIX and Azure API Management have added AI functions. If you already run one of these, first check whether its token limits, model routing and cost reports are enough. A dedicated AI gateway makes sense when you use several model platforms or need budgets per team.</p></div></section>
+<section class="band next"><div class="in"><p class="lead">Continue with <a href="start.html">Getting started</a></p></div></section>
+</main>
+<footer class="band deep"><div class="in">
+<p class="links"><a class="more" href="config.html">Example configuration</a><a class="more" href="terms.html">Terms and sources</a></p>
+<p>This is an independent explanation, not affiliated with LiteLLM, AWS, Microsoft or OpenAI. <a href="https://github.com/JK-Developing/ai">See the files on GitHub</a></p>
+</div></footer>
+</body>
+</html>

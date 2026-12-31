@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LiteLLM instellen: een voorbeeld</title>
+<meta name="description" content="Voor wie het zelf wil bouwen: met deze bestanden verbindt LiteLLM je apps met Bedrock, Foundry en een eigen model.">
+<link rel="canonical" href="https://jk-developing.github.io/ai/nl/config.html">
+<link rel="alternate" hreflang="en" href="https://jk-developing.github.io/ai/en/config.html">
+<link rel="alternate" hreflang="nl" href="https://jk-developing.github.io/ai/nl/config.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Naar de inhoud</a>
+<header class="bar">
+<nav aria-label="Pagina's"><a href="./">De basis</a><a href="how.html">Hoe het werkt</a><a href="platforms.html">Platforms</a><a href="routing.html">Routering</a><a href="litellm.html">LiteLLM</a><a href="api-gateway.html">API-gateway</a><a href="start.html">Beginnen</a></nav>
+<div class="lang"><a href="../en/config.html" lang="en" hreflang="en" aria-label="English">EN</a><a href="../nl/config.html" lang="nl" hreflang="nl" aria-label="Nederlands" aria-current="page">NL</a></div>
+</header>
+<main id="main">
+<section class="band ice head"><div class="in"><h1>LiteLLM instellen: een voorbeeld</h1><p class="lead">Voor wie het zelf wil bouwen: met deze bestanden verbindt LiteLLM je apps met Bedrock, Foundry en een eigen model.</p></div></section>
+<section class="band "><div class="in"><div class="two">
+<div><figure class="code"><figcaption>config.yaml</figcaption><pre tabindex="0"><code>model_list:
+  # general-chat: Bedrock first, Foundry second
+  - model_name: general-chat
+    litellm_params:
+      model: bedrock/converse/eu.anthropic.claude-sonnet-5-5
+      aws_region_name: eu-central-1
+      order: 1
+  - model_name: general-chat
+    litellm_params:
+      model: azure_ai/mistral-large-3
+      api_base: os.environ/AZURE_AI_API_BASE
+      api_key: os.environ/AZURE_AI_API_KEY
+      order: 2
+
+  # open-chat: one open-weight model, on-premise first
+  - model_name: open-chat
+    litellm_params:
+      model: hosted_vllm/openai/gpt-oss-120b
+      api_base: os.environ/VLLM_API_BASE
+      api_key: os.environ/VLLM_API_KEY
+      order: 1
+  - model_name: open-chat
+    litellm_params:
+      model: azure_ai/gpt-oss-120b
+      api_base: os.environ/AZURE_AI_API_BASE
+      api_key: os.environ/AZURE_AI_API_KEY
+      order: 2
+
+  # confidential-chat: on-premise only
+  - model_name: confidential-chat
+    litellm_params:
+      model: hosted_vllm/openai/gpt-oss-120b
+      api_base: os.environ/VLLM_API_BASE
+      api_key: os.environ/VLLM_API_KEY
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 1
+  timeout: 60
+  allowed_fails: 3
+  cooldown_time: 30
+  # No entry for confidential-chat, on purpose: it stays local
+  fallbacks:
+    - general-chat: ["open-chat"]
+  context_window_fallbacks:
+    - open-chat: ["general-chat"]
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY</code></pre></figure></div>
+<div>
+<p>Dit bestand is uitgevoerd op LiteLLM 1.116.0 met nagebootste platforms, die een voor een zijn uitgezet. De <a href="routing.html">simulator</a> toont dezelfde routes. Er is niet getest met echte accounts op Bedrock, Foundry of vLLM. Vervang de modelnamen dus door modellen waar je toegang toe hebt.</p>
+<p>AWS-inloggegevens staan niet in het bestand: LiteLLM gebruikt de IAM-rol van de machine of container waarop het draait.</p>
+<figure class="code gap"><figcaption>Het on-premise model aanbieden met vLLM</figcaption><pre tabindex="0"><code>vllm serve openai/gpt-oss-120b --api-key "$VLLM_API_KEY"</code></pre></figure>
+<p>vLLM waarschuwt dat deze sleutel maar een deel van de endpoints beschermt. Houd de server op een privénetwerk waar alleen de gateway bij kan.</p>
+<figure class="code gap"><figcaption>Een sleutel voor een team maken (vereist PostgreSQL)</figcaption><pre tabindex="0"><code>curl https://ai-gateway.example.internal/key/generate \
+  -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key_alias": "legal-team",
+    "models": ["general-chat", "confidential-chat"],
+    "max_budget": 200,
+    "budget_duration": "1mo",
+    "rpm_limit": 60,
+    "tpm_limit": 100000
+  }'</code></pre></figure>
+<figure class="code"><figcaption>De gateway aanroepen vanuit een applicatie</figcaption><pre tabindex="0"><code>import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://ai-gateway.example.internal/v1",
+    api_key=os.environ["GATEWAY_KEY"],  # the team's virtual key
+)
+
+answer = client.chat.completions.create(
+    model="general-chat",  # an alias, not a provider model name
+    messages=[{"role": "user", "content": "Summarise this contract."}],
+)
+print(answer.choices[0].message.content)</code></pre></figure>
+<figure class="code"><figcaption>Persoonsgegevens maskeren voor verzending</figcaption><pre tabindex="0"><code># Add this block to config.yaml. It needs a running Presidio analyzer and
+# anonymizer: set PRESIDIO_ANALYZER_API_BASE and PRESIDIO_ANONYMIZER_API_BASE.
+guardrails:
+  - guardrail_name: mask-personal-data
+    litellm_params:
+      guardrail: presidio
+      mode: pre_call
+      default_on: true
+      output_parse_pii: true
+      pii_entities_config:
+        EMAIL_ADDRESS: "MASK"
+        PHONE_NUMBER: "MASK"
+        CREDIT_CARD: "BLOCK"</code></pre></figure>
+</div>
+</div>
+
+</div></section>
+<section class="band next"><div class="in"><p class="lead">Verder met <a href="api-gateway.html">API-gateway</a></p></div></section>
+</main>
+<footer class="band deep"><div class="in">
+<p class="links"><a class="more" href="config.html">Voorbeeldconfiguratie</a><a class="more" href="terms.html">Begrippen en bronnen</a></p>
+<p>Dit is een onafhankelijke uitleg, zonder band met LiteLLM, AWS, Microsoft of OpenAI. <a href="https://github.com/JK-Developing/ai">Bekijk de bestanden op GitHub</a></p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How the gateway chooses a model</title>
+<meta name="description" content="Routing means choosing where a question goes. Try it below: pick a kind of question, switch a platform off and see what happens.">
+<link rel="canonical" href="https://jk-developing.github.io/ai/en/routing.html">
+<link rel="alternate" hreflang="en" href="https://jk-developing.github.io/ai/en/routing.html">
+<link rel="alternate" hreflang="nl" href="https://jk-developing.github.io/ai/nl/routing.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+<nav aria-label="Pages"><a href="./">The basics</a><a href="how.html">How it works</a><a href="platforms.html">Platforms</a><a href="routing.html" aria-current="page">Routing</a><a href="litellm.html">LiteLLM</a><a href="api-gateway.html">API gateway</a><a href="start.html">Getting started</a></nav>
+<div class="lang"><a href="../en/routing.html" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a><a href="../nl/routing.html" lang="nl" hreflang="nl" aria-label="Nederlands">NL</a></div>
+</header>
+<main id="main">
+<section class="band ice head"><div class="in"><h1>How the gateway chooses a model</h1><p class="lead">Routing means choosing where a question goes. Try it below: pick a kind of question, switch a platform off and see what happens.</p></div></section>
+<section class="band "><div class="in"><div class="hero">
+<div><p>The app does not ask for a brand or model, but for a name you choose yourselves, an <strong>alias</strong>. <code>general-chat</code> is for ordinary questions, <code>open-chat</code> uses an open-weight model and <code>confidential-chat</code> is for confidential questions. The code 200 means success, 503 means not available.</p></div>
+<form id="sim" autocomplete="off">
+<fieldset><legend>The app asks for</legend><div class="opts">
+<label><input type="radio" name="alias" value="general-chat" checked>general-chat</label>
+<label><input type="radio" name="alias" value="open-chat">open-chat</label>
+<label><input type="radio" name="alias" value="confidential-chat">confidential-chat</label>
+</div></fieldset>
+<fieldset><legend>The situation</legend><div class="opts">
+<label><input type="checkbox" name="bedrock" checked>Bedrock</label>
+<label><input type="checkbox" name="foundry" checked>Foundry</label>
+<label><input type="checkbox" name="onprem" checked>On-premise</label>
+<label><input type="checkbox" name="budget">Budget used up</label>
+</div></fieldset>
+<div class="map">
+<div class="node app"><b>Your app</b>one key, one address</div>
+<div class="node gw"><b>AI gateway</b>checks, routes, records</div>
+<div class="dests">
+<div class="node dest used" id="d-bedrock"><b>AWS Bedrock</b><span>Answers</span></div>
+<div class="node dest idle" id="d-foundry"><b>Microsoft Foundry</b><span>Not needed</span></div>
+<div class="node dest idle" id="d-onprem"><b>On-premise</b><span>Not needed</span></div>
+</div>
+</div>
+<ol class="log" id="log" aria-live="polite"><li>Key valid and budget available.</li><li>Alias general-chat selected.</li><li>Answer from Bedrock. The app gets 200.</li></ol>
+</form>
+</div></div></section>
+<section class="band ice" id="rules"><div class="in"><h2>Three routes as an example</h2>
+<div class="two">
+<div>
+<p>For each alias, you agree which places the gateway may use, and in what order. If none of them works, it can switch to another alias. That is called a <strong>fallback</strong>.</p>
+<ul class="plain">
+<li><strong>general-chat</strong> goes to Bedrock, then Foundry, then falls back to <code>open-chat</code>.</li>
+<li><strong>open-chat</strong> uses one open-weight model in two places: on-premise first, Foundry when that fails.</li>
+<li><strong>confidential-chat</strong> stays on-premise. If that platform is down, the request fails.</li>
+</ul>
+</div>
+<div>
+<p>That last failure is intended. A fallback is also a data transfer: if confidential prompts can fall back to a cloud model, they will do so on the day your own platform has a problem.</p>
+<p>The gateway does not know by itself that a prompt is confidential. The application picks the alias, and the key determines which aliases a team can use. Give a team that only handles confidential data a key for <code>confidential-chat</code> alone.</p>
+</div>
+</div>
+<div class="gap scroll"><table class="stack">
+<thead><tr><th>Rule</th><th>What it does</th><th>Use it when</th></tr></thead>
+<tbody>
+<tr><th>Priority</th><td data-l="What it does">Tries deployments in a fixed order</td><td data-l="Use it when">You prefer one platform and want a reserve</td></tr>
+<tr><th>Weighted</th><td data-l="What it does">Spreads requests by weight or by rate limit</td><td data-l="Use it when">You have several deployments of the same model</td></tr>
+<tr><th>Lowest latency</th><td data-l="What it does">Prefers the deployment that has been fastest recently</td><td data-l="Use it when">Users are waiting for the answer</td></tr>
+<tr><th>Lowest cost</th><td data-l="What it does">Prefers the cheapest deployment</td><td data-l="Use it when">The deployments behind the alias are interchangeable</td></tr>
+<tr><th>Tags</th><td data-l="What it does">Matches a label on the request to a label on the deployment</td><td data-l="Use it when">Teams or subscriptions need their own route</td></tr>
+<tr><th>Fallback</th><td data-l="What it does">Moves to another alias after an error</td><td data-l="Use it when">A different model is acceptable</td></tr>
+<tr><th>Context window fallback</th><td data-l="What it does">Moves to another alias when the prompt is too long</td><td data-l="Use it when">The first model has a shorter context window</td></tr>
+<tr><th>Cooldown</th><td data-l="What it does">Skips a deployment for a while after repeated errors</td><td data-l="Use it when">Always, so that a failing platform does not slow every request</td></tr>
+</tbody></table></div>
+<p class="gap">A <strong>deployment</strong> is one model at one address.</p>
+<p>A different model gives different answers. Test your prompts on every model in a fallback chain, especially when you use tool calls or structured output.</p><p class="links"><a class="more" href="config.html">See the matching configuration</a></p></div></section>
+<section class="band next"><div class="in"><p class="lead">Continue with <a href="litellm.html">LiteLLM</a></p></div></section>
+</main>
+<footer class="band deep"><div class="in">
+<p class="links"><a class="more" href="config.html">Example configuration</a><a class="more" href="terms.html">Terms and sources</a></p>
+<p>This is an independent explanation, not affiliated with LiteLLM, AWS, Microsoft or OpenAI. <a href="https://github.com/JK-Developing/ai">See the files on GitHub</a></p>
+</div></footer>
+</body>
+</html>

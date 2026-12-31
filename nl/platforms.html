@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Waar AI-modellen draaien</title>
+<meta name="description" content="Een AI-model moet ergens draaien. Dat kan in de cloud van Amazon of Microsoft, of op computers van je eigen organisatie.">
+<link rel="canonical" href="https://jk-developing.github.io/ai/nl/platforms.html">
+<link rel="alternate" hreflang="en" href="https://jk-developing.github.io/ai/en/platforms.html">
+<link rel="alternate" hreflang="nl" href="https://jk-developing.github.io/ai/nl/platforms.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Naar de inhoud</a>
+<header class="bar">
+<nav aria-label="Pagina's"><a href="./">De basis</a><a href="how.html">Hoe het werkt</a><a href="platforms.html" aria-current="page">Platforms</a><a href="routing.html">Routering</a><a href="litellm.html">LiteLLM</a><a href="api-gateway.html">API-gateway</a><a href="start.html">Beginnen</a></nav>
+<div class="lang"><a href="../en/platforms.html" lang="en" hreflang="en" aria-label="English">EN</a><a href="../nl/platforms.html" lang="nl" hreflang="nl" aria-label="Nederlands" aria-current="page">NL</a></div>
+</header>
+<main id="main">
+<section class="band ice head"><div class="in"><h1>Waar AI-modellen draaien</h1><p class="lead">Een AI-model moet ergens draaien. Dat kan in de cloud van Amazon of Microsoft, of op computers van je eigen organisatie.</p></div></section>
+<section class="band " id="destinations"><div class="in"><div class="three">
+<div><h3>AWS Bedrock</h3>
+<p>Een beheerde AWS-dienst met modellen van verschillende aanbieders achter één API. Bedrock past bij organisaties die al op AWS draaien: je regelt toegang met IAM-rollen en de kosten staan op dezelfde factuur.</p>
+<p>Kies in Europa bewust een inference profile. Een geografisch EU-profiel houdt de verwerking in EU-regio's. Een globaal profiel mag het verzoek in elke ondersteunde commerciële regio verwerken.</p></div>
+<div><h3>Microsoft Foundry</h3>
+<p>Voorheen Azure AI Foundry, en daarvoor Azure AI Studio. Je vindt er modellen van OpenAI naast modellen van andere aanbieders, met inloggen via Microsoft Entra ID.</p>
+<p>Het deploymenttype bepaalt waar data wordt verwerkt. Global mag elke Azure-regio gebruiken. Data Zone blijft binnen de zone VS, EU of APAC. Opgeslagen data blijft in beide gevallen in de gekozen Azure-geografie.</p></div>
+<div><h3>Open-weight on-premise</h3>
+<p>Open-weight betekent dat je het getrainde model kunt downloaden en zelf mag draaien, volgens de voorwaarden van de licentie. Trainingsdata en trainingscode zijn vaak niet openbaar. vLLM kan zo'n model aanbieden via een API die compatibel is met OpenAI.</p>
+<p>Prompts blijven in je eigen netwerk, en jij zorgt voor hardware, updates en capaciteit. Ter indicatie: volgens OpenAI past gpt-oss-120b (Apache 2.0) op één GPU van 80 GB.</p></div>
+</div>
+<div class="gap scroll"><table class="stack">
+<thead><tr><th>Vergelijking</th><th>Bedrock</th><th>Foundry</th><th>On-premise</th></tr></thead>
+<tbody>
+<tr><th>Je betaalt voor</th><td data-l="Bedrock">Tokens, of gereserveerde capaciteit</td><td data-l="Foundry">Tokens, of gereserveerde capaciteit</td><td data-l="On-premise">Hardware, stroom en mensen, ook bij stilstand</td></tr>
+<tr><th>De gateway logt in met</th><td data-l="Bedrock">IAM-rol</td><td data-l="Foundry">Entra ID of API-sleutel</td><td data-l="On-premise">Interne sleutel op een privénetwerk</td></tr>
+<tr><th>Sterk in</th><td data-l="Bedrock">Modelkeuze binnen AWS</td><td data-l="Foundry">OpenAI-modellen en integratie met Microsoft</td><td data-l="On-premise">Vertrouwelijke data en een constant, hoog volume</td></tr>
+<tr><th>Let op</th><td data-l="Bedrock">Modeltoegang en quota verschillen per regio</td><td data-l="Foundry">Nieuwe modellen komen meestal eerst als Global uit</td><td data-l="On-premise">Beperkte piekcapaciteit, en je patcht zelf</td></tr>
+<tr><th>Prefix in LiteLLM</th><td data-l="Bedrock"><code>bedrock/</code></td><td data-l="Foundry"><code>azure_ai/</code>, of <code>azure/</code> voor Azure OpenAI</td><td data-l="On-premise"><code>hosted_vllm/</code></td></tr>
+</tbody></table></div>
+<p class="gap">Controleer de datavoorwaarden per model, niet per platform. De documentatie van LiteLLM meldt bijvoorbeeld dat sommige recente Anthropic-modellen op Bedrock pas werken als je de dataretentie van het account op <code>aws_review</code> zet.</p></div></section>
+<section class="band ice" id="platform"><div class="in"><h2>De gateway beslist, het inference-platform rekent</h2>
+<div class="two">
+<div>
+<p>Een inference-platform laadt modelgewichten op accelerators en zet prompts om in tokens. Dat kan een beheerde dienst zijn, zoals Bedrock of Foundry, of software die je zelf draait, zoals vLLM op je eigen GPU's.</p>
+<p>De gateway draait zelf geen modellen en heeft geen GPU nodig. Het is een netwerkdienst met een database, die elk inference-platform aanspreekt via de API van dat platform.</p>
+</div>
+<div>
+<p>Je kunt het een zonder het ander gebruiken. Samen scheiden ze twee vragen die in een ander tempo veranderen: wie mag welk model onder welke regels gebruiken, en waar draait dat model.</p>
+<p>De koppeling ertussen is klein: per deployment een adres, inloggegevens en een modelnaam. Daarom kun je een platform toevoegen of weghalen zonder dat de applicaties het merken.</p>
+</div>
+</div>
+<div class="gap scroll"><table class="stack">
+<thead><tr><th>Onderwerp</th><th>AI-gateway</th><th>Inference-platform</th></tr></thead>
+<tbody>
+<tr><th>Hoofdtaak</th><td data-l="AI-gateway">Toegang, beleid, routering en kosten</td><td data-l="Inference-platform">Modellen snel en betrouwbaar draaien</td></tr>
+<tr><th>Schalen</th><td data-l="AI-gateway">Meer stateless workers, met gedeelde Redis en PostgreSQL</td><td data-l="Inference-platform">Meer GPU's of meer gereserveerde capaciteit, plus batching</td></tr>
+<tr><th>Verdelen van verkeer</th><td data-l="AI-gateway">Tussen platforms, regio's en modellen</td><td data-l="Inference-platform">Tussen replica's van één model</td></tr>
+<tr><th>Caching</th><td data-l="AI-gateway">Volledige antwoorden</td><td data-l="Inference-platform">Berekende promptprefixen (KV-cache)</td></tr>
+<tr><th>Belangrijkste cijfers</th><td data-l="AI-gateway">Uitgaven per team, foutpercentage, fallbacks</td><td data-l="Inference-platform">Tijd tot het eerste token, tokens per seconde, GPU-gebruik</td></tr>
+<tr><th>Meestal beheerd door</th><td data-l="AI-gateway">Platform- of integratieteam</td><td data-l="Inference-platform">Cloudprovider, of je infrastructuur- of ML-team</td></tr>
+</tbody></table></div></div></section>
+<section class="band next"><div class="in"><p class="lead">Verder met <a href="routing.html">Routering</a></p></div></section>
+</main>
+<footer class="band deep"><div class="in">
+<p class="links"><a class="more" href="config.html">Voorbeeldconfiguratie</a><a class="more" href="terms.html">Begrippen en bronnen</a></p>
+<p>Dit is een onafhankelijke uitleg, zonder band met LiteLLM, AWS, Microsoft of OpenAI. <a href="https://github.com/JK-Developing/ai">Bekijk de bestanden op GitHub</a></p>
+</div></footer>
+</body>
+</html>

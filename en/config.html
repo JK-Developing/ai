@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setting up LiteLLM: an example</title>
+<meta name="description" content="For people who want to build it: with these files, LiteLLM connects your apps to Bedrock, Foundry and a model of your own.">
+<link rel="canonical" href="https://jk-developing.github.io/ai/en/config.html">
+<link rel="alternate" hreflang="en" href="https://jk-developing.github.io/ai/en/config.html">
+<link rel="alternate" hreflang="nl" href="https://jk-developing.github.io/ai/nl/config.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+<nav aria-label="Pages"><a href="./">The basics</a><a href="how.html">How it works</a><a href="platforms.html">Platforms</a><a href="routing.html">Routing</a><a href="litellm.html">LiteLLM</a><a href="api-gateway.html">API gateway</a><a href="start.html">Getting started</a></nav>
+<div class="lang"><a href="../en/config.html" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a><a href="../nl/config.html" lang="nl" hreflang="nl" aria-label="Nederlands">NL</a></div>
+</header>
+<main id="main">
+<section class="band ice head"><div class="in"><h1>Setting up LiteLLM: an example</h1><p class="lead">For people who want to build it: with these files, LiteLLM connects your apps to Bedrock, Foundry and a model of your own.</p></div></section>
+<section class="band "><div class="in"><div class="two">
+<div><figure class="code"><figcaption>config.yaml</figcaption><pre tabindex="0"><code>model_list:
+  # general-chat: Bedrock first, Foundry second
+  - model_name: general-chat
+    litellm_params:
+      model: bedrock/converse/eu.anthropic.claude-sonnet-5-5
+      aws_region_name: eu-central-1
+      order: 1
+  - model_name: general-chat
+    litellm_params:
+      model: azure_ai/mistral-large-3
+      api_base: os.environ/AZURE_AI_API_BASE
+      api_key: os.environ/AZURE_AI_API_KEY
+      order: 2
+
+  # open-chat: one open-weight model, on-premise first
+  - model_name: open-chat
+    litellm_params:
+      model: hosted_vllm/openai/gpt-oss-120b
+      api_base: os.environ/VLLM_API_BASE
+      api_key: os.environ/VLLM_API_KEY
+      order: 1
+  - model_name: open-chat
+    litellm_params:
+      model: azure_ai/gpt-oss-120b
+      api_base: os.environ/AZURE_AI_API_BASE
+      api_key: os.environ/AZURE_AI_API_KEY
+      order: 2
+
+  # confidential-chat: on-premise only
+  - model_name: confidential-chat
+    litellm_params:
+      model: hosted_vllm/openai/gpt-oss-120b
+      api_base: os.environ/VLLM_API_BASE
+      api_key: os.environ/VLLM_API_KEY
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 1
+  timeout: 60
+  allowed_fails: 3
+  cooldown_time: 30
+  # No entry for confidential-chat, on purpose: it stays local
+  fallbacks:
+    - general-chat: ["open-chat"]
+  context_window_fallbacks:
+    - open-chat: ["general-chat"]
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY</code></pre></figure></div>
+<div>
+<p>This file was run on LiteLLM 1.116.0 with simulated platforms, which were switched off one by one. The <a href="routing.html">simulator</a> shows the same routes. The file has not been tested against real Bedrock, Foundry or vLLM accounts, so replace the model names with ones you have access to.</p>
+<p>AWS credentials are not in the file: LiteLLM uses the IAM role of the machine or container it runs on.</p>
+<figure class="code gap"><figcaption>Serve the on-premise model with vLLM</figcaption><pre tabindex="0"><code>vllm serve openai/gpt-oss-120b --api-key "$VLLM_API_KEY"</code></pre></figure>
+<p>vLLM warns that this key only protects part of its endpoints. Keep the server on a private network that only the gateway can reach.</p>
+<figure class="code gap"><figcaption>Create a key for a team (needs PostgreSQL)</figcaption><pre tabindex="0"><code>curl https://ai-gateway.example.internal/key/generate \
+  -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key_alias": "legal-team",
+    "models": ["general-chat", "confidential-chat"],
+    "max_budget": 200,
+    "budget_duration": "1mo",
+    "rpm_limit": 60,
+    "tpm_limit": 100000
+  }'</code></pre></figure>
+<figure class="code"><figcaption>Call the gateway from an application</figcaption><pre tabindex="0"><code>import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://ai-gateway.example.internal/v1",
+    api_key=os.environ["GATEWAY_KEY"],  # the team's virtual key
+)
+
+answer = client.chat.completions.create(
+    model="general-chat",  # an alias, not a provider model name
+    messages=[{"role": "user", "content": "Summarise this contract."}],
+)
+print(answer.choices[0].message.content)</code></pre></figure>
+<figure class="code"><figcaption>Mask personal data before it leaves</figcaption><pre tabindex="0"><code># Add this block to config.yaml. It needs a running Presidio analyzer and
+# anonymizer: set PRESIDIO_ANALYZER_API_BASE and PRESIDIO_ANONYMIZER_API_BASE.
+guardrails:
+  - guardrail_name: mask-personal-data
+    litellm_params:
+      guardrail: presidio
+      mode: pre_call
+      default_on: true
+      output_parse_pii: true
+      pii_entities_config:
+        EMAIL_ADDRESS: "MASK"
+        PHONE_NUMBER: "MASK"
+        CREDIT_CARD: "BLOCK"</code></pre></figure>
+</div>
+</div>
+
+</div></section>
+<section class="band next"><div class="in"><p class="lead">Continue with <a href="api-gateway.html">API gateway</a></p></div></section>
+</main>
+<footer class="band deep"><div class="in">
+<p class="links"><a class="more" href="config.html">Example configuration</a><a class="more" href="terms.html">Terms and sources</a></p>
+<p>This is an independent explanation, not affiliated with LiteLLM, AWS, Microsoft or OpenAI. <a href="https://github.com/JK-Developing/ai">See the files on GitHub</a></p>
+</div></footer>
+</body>
+</html>

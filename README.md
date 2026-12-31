@@ -1,6 +1,6 @@
 # AI gateway guide
 
-A bilingual (English and Dutch) website that explains what an AI gateway does, how it routes to AWS Bedrock, Microsoft Foundry and on-premise open-weight models, what LiteLLM can do, and how an AI gateway differs from an API gateway.
+A bilingual (English and Dutch) website for beginners that explains what an AI gateway does, how it routes to AWS Bedrock, Microsoft Foundry and on-premise open-weight models, what LiteLLM can do, and how an AI gateway differs from an API gateway.
 
 ## Publish
 
@@ -10,7 +10,8 @@ In the repository settings, open **Pages**, choose **Deploy from a branch**, the
 
 | Path | Contents |
 | --- | --- |
-| `en/index.html`, `nl/index.html` | The two language versions. Edit both when content changes. |
+| `en/index.html`, `nl/index.html` | The short, visual start page in each language |
+| Other pages in `en/` and `nl/` | More detail per topic. File names are the same in both languages; edit both when content changes. |
 | `index.html` | Sends visitors to their language |
 | `assets/` | Styles, script and self-hosted fonts |
 | `examples/` | The LiteLLM examples shown on the pages. Update the pages when you change one. |

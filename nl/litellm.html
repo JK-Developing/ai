@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wat LiteLLM kan</title>
+<meta name="description" content="LiteLLM is software die je installeert om een eigen AI-gateway te krijgen. De basis is gratis en open source.">
+<link rel="canonical" href="https://jk-developing.github.io/ai/nl/litellm.html">
+<link rel="alternate" hreflang="en" href="https://jk-developing.github.io/ai/en/litellm.html">
+<link rel="alternate" hreflang="nl" href="https://jk-developing.github.io/ai/nl/litellm.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Naar de inhoud</a>
+<header class="bar">
+<nav aria-label="Pagina's"><a href="./">De basis</a><a href="how.html">Hoe het werkt</a><a href="platforms.html">Platforms</a><a href="routing.html">Routering</a><a href="litellm.html" aria-current="page">LiteLLM</a><a href="api-gateway.html">API-gateway</a><a href="start.html">Beginnen</a></nav>
+<div class="lang"><a href="../en/litellm.html" lang="en" hreflang="en" aria-label="English">EN</a><a href="../nl/litellm.html" lang="nl" hreflang="nl" aria-label="Nederlands" aria-current="page">NL</a></div>
+</header>
+<main id="main">
+<section class="band ice head"><div class="in"><h1>Wat LiteLLM kan</h1><p class="lead">LiteLLM is software die je installeert om een eigen AI-gateway te krijgen. De basis is gratis en open source.</p></div></section>
+<section class="band "><div class="in"><div class="two">
+<div><p>LiteLLM is een opensourceproject met twee vormen. De Python-SDK is een library voor één applicatie. De proxyserver is de AI-gateway: een dienst die je zelf host, met een beheerinterface, en die meer dan 100 modelaanbieders ontsluit via een API die compatibel is met OpenAI.</p></div>
+<div><p>De meeste applicaties die al met de OpenAI-SDK werken, hebben alleen een nieuw adres, een nieuwe sleutel en een nieuwe modelnaam nodig. De proxy heeft PostgreSQL nodig voor sleutels en uitgaven. Voeg Redis toe zodra je meer dan één worker draait, zodat ze limieten en cache delen.</p></div>
+</div>
+<div class="three gap">
+<div><h3>Toegang</h3><ul class="plain"><li>Virtuele sleutels per team of applicatie, zodat providersleutels op de server blijven</li><li>Een lijst met toegestane modellen per sleutel</li><li>Gebruikers en teams met eigen instellingen</li></ul></div>
+<div><h3>Kosten</h3><ul class="plain"><li>Uitgaven per sleutel, gebruiker, team en tag</li><li>Budgetten die per periode opnieuw beginnen. Is het budget op, dan antwoordt de gateway standaard met 422</li><li>Limieten op verzoeken en tokens per minuut</li></ul></div>
+<div><h3>Betrouwbaarheid</h3><ul class="plain"><li>Verkeer verdelen, nieuwe pogingen en afkoelperiodes</li><li>Fallbacks bij fouten, lange prompts en weigeringen door contentbeleid</li><li>Health checks per model</li></ul></div>
+<div><h3>Veiligheid</h3><ul class="plain"><li>Guardrails voor, tijdens en na de modelaanroep</li><li>Persoonsgegevens maskeren met Presidio</li><li>Koppelingen met diensten zoals Bedrock Guardrails</li></ul></div>
+<div><h3>Snelheid</h3><ul class="plain"><li>Exacte caching in Redis of objectopslag</li><li>Semantische caching op vergelijkbare vragen. Gebruik dit niet voor agents: een bijna gelijke vraag kan een fout antwoord opleveren</li></ul></div>
+<div><h3>Inzicht en agents</h3><ul class="plain"><li>Logs en metrics naar tools zoals Prometheus en Langfuse</li><li>Een gateway voor MCP-tools, met rechten per sleutel of team</li></ul></div>
+</div>
+
+<h3 class="gap">Open source of Enterprise</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Onderdeel</th><th>Open source (MIT)</th><th>Enterprise-licentie</th></tr></thead>
+<tbody>
+<tr><th>Gateway</th><td data-l="Open source">Routering, fallbacks, caching en verdelen van verkeer</td><td data-l="Enterprise">Dezelfde gateway, uitgebreid met een licentiesleutel</td></tr>
+<tr><th>Inloggen</th><td data-l="Open source">Virtuele sleutels, en SSO tot 5 gebruikers</td><td data-l="Enterprise">SSO zonder die grens, en JWT-authenticatie</td></tr>
+<tr><th>Budgetten</th><td data-l="Open source">Per sleutel, gebruiker en team</td><td data-l="Enterprise">Ook per organisatie, per project en per model</td></tr>
+<tr><th>Guardrails</th><td data-l="Open source">Eigen guardrails en Presidio</td><td data-l="Enterprise">Meerdere ingebouwde koppelingen, in te stellen per sleutel of team</td></tr>
+<tr><th>Audit en geheimen</th><td data-l="Open source">Logs van uitgaven</td><td data-l="Enterprise">Auditlogs en secret managers zoals Azure Key Vault</td></tr>
+</tbody></table></div>
+
+<div class="two gap">
+<div>
+<h3>Voordat je live gaat</h3>
+<ul class="plain">
+<li>Houd de gateway en de beheerinterface weg van het openbare internet.</li>
+<li>Draai minstens twee instanties. Elke AI-applicatie is nu afhankelijk van de gateway.</li>
+<li>Geef applicaties virtuele sleutels, nooit de master key.</li>
+<li>Bewaar de master key en salt key in een secret store. Wijzig de salt key niet meer nadat je inloggegevens hebt opgeslagen.</li>
+<li>Bepaal of je prompts logt, en hoe lang je ze bewaart.</li>
+<li>Leg een exacte versie vast, controleer de handtekening van de image en patch vaak.</li>
+</ul>
+</div>
+<div class="warn">
+<h3>Neem updates serieus</h3>
+<p>Een gateway bewaart de inloggegevens van al je platforms en is daarmee een doelwit. In 2026 zijn er twee keer kwaadaardige LiteLLM-pakketten gepubliceerd: 1.82.7 en 1.82.8 op 24 maart, en 1.107.0 op 21 oktober. In oktober waren ook de Docker-tags <code>latest</code> en <code>main-stable</code> een paar uur besmet.</p>
+<p>Op 18 december zijn kritieke kwetsbaarheden in de proxy gepubliceerd. De oplossingen zitten in 1.108.33, 1.112.9, 1.113.7 en 1.114.1. Bekijk de <a href="https://github.com/BerriAI/litellm/security/advisories">actuele meldingen</a> voordat je een versie kiest.</p>
+</div>
+</div><p class="links"><a class="more" href="config.html">Bekijk een voorbeeldconfiguratie</a></p></div></section>
+<section class="band next"><div class="in"><p class="lead">Verder met <a href="config.html">Voorbeeldconfiguratie</a></p></div></section>
+</main>
+<footer class="band deep"><div class="in">
+<p class="links"><a class="more" href="config.html">Voorbeeldconfiguratie</a><a class="more" href="terms.html">Begrippen en bronnen</a></p>
+<p>Dit is een onafhankelijke uitleg, zonder band met LiteLLM, AWS, Microsoft of OpenAI. <a href="https://github.com/JK-Developing/ai">Bekijk de bestanden op GitHub</a></p>
+</div></footer>
+</body>
+</html>
